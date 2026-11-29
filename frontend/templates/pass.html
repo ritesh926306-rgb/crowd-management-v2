@@ -72,7 +72,11 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.65rem; background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1rem; font-size: 0.82rem;">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1rem; font-size: 0.82rem;">
+          <div>
+            <span style="color: var(--text-muted); font-size: 0.68rem; text-transform: uppercase; display: block;">GROUP</span>
+            <strong id="passAssignedGroup" style="color: var(--teal);">{{ reg.group_name | default('Group A') }}</strong>
+          </div>
           <div>
             <span style="color: var(--text-muted); font-size: 0.68rem; text-transform: uppercase; display: block;">GROUP SIZE</span>
             <strong id="passGroup">{{ reg.group_count }} {{ 'Person' if reg.group_count == 1 else 'Persons' }}</strong>
@@ -94,7 +98,7 @@
         <div id="passCountdownContainer" style="background: rgba(0, 255, 198, 0.08); border: 1.5px solid rgba(0, 255, 198, 0.3); border-radius: 8px; padding: 0.65rem 0.85rem; margin-top: 0.75rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem;">
             <span style="font-size: 0.68rem; text-transform: uppercase; color: var(--teal); font-weight: 800;">
-              ⏱️ VENUE TIME REMAINING
+              ⏱️ EVENT COUNTDOWN
             </span>
             <span id="countdownStatusBadge" class="badge badge-teal" style="font-size: 0.65rem; padding: 0.15rem 0.45rem;">
               {{ 'Active Inside Venue' if reg.checked_in == 1 else 'Ready for Entry' }}
@@ -104,7 +108,7 @@
             --:--:--
           </div>
           <div id="passCountdownNotice" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem;">
-            Countdown begins once admitted at Gate 1 Turnstile.
+            Countdown begins once admitted at Gate Turnstile.
           </div>
           <div style="background: rgba(255,255,255,0.1); height: 5px; border-radius: 3px; overflow: hidden; margin-top: 0.4rem;">
             <div id="passCountdownBar" style="background: var(--teal); height: 100%; width: 100%;"></div>
@@ -112,17 +116,17 @@
         </div>
       </div>
 
-      <!-- QR Code -->
-      <div style="text-align: center; background: #fff; padding: 0.65rem; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.35);">
-        <div id="passQrWrapper" style="width: 150px; height: 150px; display: flex; align-items: center; justify-content: center;">
+      <!-- QR Code (Black on white, >=220px, ecc=M, margin=4, encodes only short pass ID) -->
+      <div style="text-align: center; background: #fff; padding: 0.75rem; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.35); align-self: start;">
+        <div id="passQrWrapper" style="width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; background: #fff;">
           {% if qr_code %}
-            <img src="{{ qr_code }}" id="serverQrImg" style="width: 150px; height: 150px; display: block;" alt="Pass QR Code">
+            <img src="{{ qr_code }}" id="serverQrImg" style="width: 220px; height: 220px; display: block; image-rendering: pixelated;" alt="Pass QR Code">
           {% else %}
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ reg.reg_code }}" id="passRealQrImg" style="width: 150px; height: 150px; display: block; border-radius: 4px;" alt="Real Optical Pass QR">
-            <canvas id="passCanvasQr" width="150" height="150" style="display: none;"></canvas>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data={{ reg.visitor_id | default(reg.reg_code) }}&ecc=M&margin=4" id="passRealQrImg" style="width: 220px; height: 220px; display: block; border-radius: 0; image-rendering: pixelated;" alt="Real Optical Pass QR">
+            <canvas id="passCanvasQr" width="220" height="220" style="display: none;"></canvas>
           {% endif %}
         </div>
-        <span style="font-size: 0.65rem; color: #000; font-weight: 800; display: block; margin-top: 0.25rem;">SCAN AT GATE 1</span>
+        <span style="font-size: 0.75rem; color: #000; font-weight: 800; display: block; margin-top: 0.4rem; letter-spacing: 0.04em;">SCAN AT GATE</span>
       </div>
 
     </div>
@@ -149,206 +153,211 @@
 
 <script>
   // ══════════════════════════════════════════════════════
-  //  PASS PAGE INITIALISATION
+  //  PASS PAGE INITIALISATION & OFFLINE CACHE
   // ══════════════════════════════════════════════════════
   let _countdownTick = null;
   let _passStatusPoll = null;
-  const _REG_CODE = (document.getElementById('passCode')?.textContent || '').trim();
+  let _currentPassId = '';
 
   document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const codeParam = urlParams.get('code');
-    if (codeParam && window.staticLookupPass) {
-      const passes = JSON.parse(localStorage.getItem('vg_passes') || '[]');
-      const clean = codeParam.toUpperCase();
-      const found = passes.find(p => p.reg_code === clean || p.visitor_id === clean);
-      if (found) {
-        document.getElementById('passName').textContent = found.primary_name;
-        document.getElementById('passVisId').textContent = found.visitor_id || found.reg_code;
-        document.getElementById('passCode').textContent = found.reg_code;
-        document.getElementById('passGroup').textContent = `${found.group_count} Person(s)`;
-        document.getElementById('passAge').textContent = `${found.age} Yrs`;
-        document.getElementById('passGate').textContent = found.assigned_gate || 'Exit Gate A';
-        drawCanvasQrCode(found.reg_code);
-      }
-    } else {
-      const code = document.getElementById('passCode')?.textContent || 'REG-SAMPLE';
-      drawCanvasQrCode(code);
+    const passes = JSON.parse(localStorage.getItem('vg_passes') || '[]');
+
+    let found = null;
+    if (codeParam) {
+      const clean = codeParam.toUpperCase().trim();
+      found = passes.find(p => (p.reg_code && p.reg_code.toUpperCase() === clean) || (p.visitor_id && p.visitor_id.toUpperCase() === clean));
+    }
+    // If not found in localStorage or no param, check offline cached pass
+    if (!found) {
+      try {
+        const cached = JSON.parse(localStorage.getItem('vg_offline_pass') || 'null');
+        if (cached && (!codeParam || cached.reg_code === codeParam.toUpperCase() || cached.visitor_id === codeParam.toUpperCase())) {
+          found = cached;
+        }
+      } catch (e) {}
     }
 
-    // Start live pass-status polling (countdown activation check)
+    if (found) {
+      _currentPassId = found.visitor_id || found.reg_code;
+      if (document.getElementById('passName')) document.getElementById('passName').textContent = found.primary_name;
+      if (document.getElementById('passVisId')) document.getElementById('passVisId').textContent = found.visitor_id || found.reg_code;
+      if (document.getElementById('passCode')) document.getElementById('passCode').textContent = found.reg_code;
+      if (document.getElementById('passAssignedGroup')) document.getElementById('passAssignedGroup').textContent = found.group_name || 'Group A';
+      if (document.getElementById('passGroup')) document.getElementById('passGroup').textContent = `${found.group_count || 1} Person(s)`;
+      if (document.getElementById('passAge')) document.getElementById('passAge').textContent = `${found.age || 25} Yrs`;
+      if (document.getElementById('passGate')) document.getElementById('passGate').textContent = found.assigned_gate || 'Exit Gate A';
+      
+      // Cache this pass for offline use
+      try { localStorage.setItem('vg_offline_pass', JSON.stringify(found)); } catch(e){}
+
+      drawCanvasQrCode(_currentPassId);
+    } else {
+      const fallbackCode = (document.getElementById('passVisId')?.textContent || document.getElementById('passCode')?.textContent || 'VG-VIS-001').trim();
+      _currentPassId = fallbackCode;
+      drawCanvasQrCode(_currentPassId);
+    }
+
+    // Start live pass status check for event countdown
     startPassStatusPolling();
   });
 
   // ══════════════════════════════════════════════════════
-  //  REAL QR — replaces fake Math.sin() canvas artwork
+  //  REAL OPTICAL QR — Encodes ONLY short pass ID, >=220px, ecc=M, margin=4
   // ══════════════════════════════════════════════════════
-
-        document.getElementById('passGate').textContent = found.assigned_gate || 'Exit Gate A';
-        drawCanvasQrCode(found.reg_code);
-      }
-    } else {
-      const code = document.getElementById('passCode')?.textContent || 'REG-SAMPLE';
-      drawCanvasQrCode(code);
-    }
-  });
-
-  function drawCanvasQrCode(code) {
-    // Replace fake canvas with REAL QR code from API
+  function drawCanvasQrCode(shortPassId) {
+    const cleanId = (shortPassId || '').trim();
     const wrapper = document.getElementById('passQrWrapper');
     if (!wrapper) return;
-    // Remove any existing canvas
-    const oldCanvas = document.getElementById('passCanvasQr');
-    if (oldCanvas) oldCanvas.style.display = 'none';
-    // Check if real QR img already exists
+
     let qrImg = document.getElementById('passRealQrImg');
     if (!qrImg) {
       qrImg = document.createElement('img');
       qrImg.id = 'passRealQrImg';
-      qrImg.style.width = '150px';
-      qrImg.style.height = '150px';
+      qrImg.style.width = '220px';
+      qrImg.style.height = '220px';
       qrImg.style.display = 'block';
-      qrImg.style.borderRadius = '4px';
-      qrImg.alt = 'Real Optical Pass QR';
+      qrImg.style.imageRendering = 'pixelated';
+      qrImg.alt = 'Pass QR Code';
+      wrapper.innerHTML = '';
       wrapper.appendChild(qrImg);
     }
-    // Use inline QR generation via qrserver.com
-    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(code)}&margin=4`;
+    // QR Server API with ecc=M, margin=4, pure black on white
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(cleanId)}&ecc=M&margin=4&color=0-0-0&bgcolor=255-255-255`;
     qrImg.style.display = 'block';
   }
 
+  // ══════════════════════════════════════════════════════
+  //  DOWNLOAD PASS AS PNG (High quality with real QR)
+  // ══════════════════════════════════════════════════════
   function downloadPassAsPng() {
     const name = document.getElementById('passName')?.textContent || 'Visitor';
     const visId = document.getElementById('passVisId')?.textContent || 'VG-VIS';
     const regCode = document.getElementById('passCode')?.textContent || 'REG';
+    const groupName = document.getElementById('passAssignedGroup')?.textContent || 'Group A';
     const gate = document.getElementById('passGate')?.textContent || 'Exit Gate A';
     const group = document.getElementById('passGroup')?.textContent || '1 Person';
 
-    // Get the REAL QR image element (server-rendered or external API img)
+    const shortId = visId || regCode;
     const qrImg = document.getElementById('serverQrImg') || document.getElementById('passRealQrImg');
 
     const drawCard = (qrSource) => {
       const canvas = document.createElement('canvas');
-      canvas.width = 620;
-      canvas.height = 360;
+      canvas.width = 680;
+      canvas.height = 380;
       const ctx = canvas.getContext('2d');
 
-      const grad = ctx.createLinearGradient(0, 0, 620, 360);
+      // Card Background
+      const grad = ctx.createLinearGradient(0, 0, 680, 380);
       grad.addColorStop(0, '#0A1C35');
       grad.addColorStop(1, '#040D18');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 620, 360);
+      ctx.fillRect(0, 0, 680, 380);
 
+      // Border and Accent line
       ctx.strokeStyle = '#00FFC6';
       ctx.lineWidth = 4;
-      ctx.strokeRect(2, 2, 616, 356);
+      ctx.strokeRect(2, 2, 676, 376);
 
       ctx.fillStyle = '#00FFC6';
-      ctx.fillRect(0, 0, 620, 8);
+      ctx.fillRect(0, 0, 680, 8);
 
+      // Header
       ctx.fillStyle = '#00FFC6';
       ctx.font = 'bold 12px sans-serif';
       ctx.fillText('VENUEGUARD OFFICIAL DIGITAL PASS', 30, 42);
 
+      // Visitor Name
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 24px sans-serif';
       ctx.fillText(name, 30, 82);
 
+      // IDs
       ctx.fillStyle = '#94A8C5';
-      ctx.font = '14px monospace';
-      ctx.fillText(`ID: ${visId}  |  REF: ${regCode}`, 30, 118);
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(`PASS ID: ${shortId}   |   REF: ${regCode}`, 30, 118);
 
-      ctx.font = '13px sans-serif';
-      ctx.fillStyle = '#94A8C5';
-      ctx.fillText(`Group Size: ${group}`, 30, 158);
-      ctx.fillText(`Assigned Exit: ${gate}`, 30, 188);
+      // Group & Gate
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillStyle = '#00FFC6';
+      ctx.fillText(`GROUP: ${groupName}   (${group})`, 30, 160);
 
-      // Draw QR (white background box)
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(428, 48, 160, 160);
+      ctx.fillText(`ASSIGNED EXIT: ${gate}`, 30, 195);
+
+      // QR Box on canvas (Black QR on solid white background)
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(420, 40, 230, 230);
       if (qrSource) {
         try {
-          ctx.drawImage(qrSource, 433, 53, 150, 150);
+          ctx.drawImage(qrSource, 425, 45, 220, 220);
         } catch (e) {
           console.warn('QR draw error:', e);
         }
       }
 
-      // Footer label
+      // Footer
       ctx.fillStyle = '#00FFC6';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('SCAN AT GATE 1', 508, 222);
+      ctx.fillText('SCAN AT ENTRY / EXIT GATE', 535, 295);
       ctx.textAlign = 'left';
 
       const a = document.createElement('a');
-      a.download = `Visitor_Pass_${visId}.png`;
+      a.download = `Pass_${shortId}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
     };
 
     if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
       drawCard(qrImg);
-    } else if (qrImg) {
-      // Image not yet loaded - wait for it
-      qrImg.onload = () => drawCard(qrImg);
-      qrImg.onerror = () => {
-        // Fallback: generate QR via API and draw
-        const tempImg = new Image();
-        tempImg.crossOrigin = 'anonymous';
-        tempImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(regCode)}`;
-        tempImg.onload = () => drawCard(tempImg);
-        tempImg.onerror = () => drawCard(null);
-      };
     } else {
-      // No img element - generate via API
       const tempImg = new Image();
       tempImg.crossOrigin = 'anonymous';
-      tempImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(regCode)}`;
+      tempImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shortId)}&ecc=M&margin=4&color=0-0-0&bgcolor=255-255-255`;
       tempImg.onload = () => drawCard(tempImg);
       tempImg.onerror = () => drawCard(null);
     }
   }
 
   // ══════════════════════════════════════════════════════
-  //  LIVE PASS-STATUS POLLING + COUNTDOWN TIMER
+  //  FIXED EVENT COUNTDOWN (Starts on Guard Verification)
   // ══════════════════════════════════════════════════════
-
   function startPassStatusPolling() {
-    if (!_REG_CODE || _REG_CODE === 'REG-SAMPLE') return;
-
-    // Check immediately, then every 5 seconds
     checkPassStatus();
-    _passStatusPoll = setInterval(checkPassStatus, 5000);
+    _passStatusPoll = setInterval(checkPassStatus, 3000);
   }
 
   function checkPassStatus() {
-    // Static/localStorage mode
-    if (window.staticLookupPass) {
-      const passes = JSON.parse(localStorage.getItem('vg_passes') || '[]');
-      const p = passes.find(x => x.reg_code === _REG_CODE);
-      if (p && p.checked_in === 1 && p.checked_in_at) {
-        const cfg = (() => { try { return JSON.parse(localStorage.getItem('vg_event_config') || '{}'); } catch(e){ return {}; } })();
-        const dur = parseInt(cfg.visitor_stay_duration || 120) * 60; // seconds
-        activateCountdown(p.checked_in_at, dur, p.checked_out === 1);
-      }
+    const cleanId = _currentPassId || (document.getElementById('passVisId')?.textContent || '').trim();
+    if (!cleanId || cleanId === 'REG-SAMPLE') return;
+
+    // Check localStorage
+    const passes = JSON.parse(localStorage.getItem('vg_passes') || '[]');
+    const p = passes.find(x => (x.visitor_id && x.visitor_id.toUpperCase() === cleanId.toUpperCase()) || (x.reg_code && x.reg_code.toUpperCase() === cleanId.toUpperCase()));
+    
+    if (p && p.checked_in === 1) {
+      const cfg = (() => { try { return JSON.parse(localStorage.getItem('vg_event_config') || '{}'); } catch(e){ return {}; } })();
+      const endTime = cfg.event_end_time || null;
+      activateCountdown(p.checked_in_at, endTime, p.checked_out === 1);
       return;
     }
 
     // Flask backend mode
-    if (!window.IS_FLASK_BACKEND) return;
-    fetch(`/api/pass-status/${encodeURIComponent(_REG_CODE)}`)
-      .then(r => r.json())
-      .then(data => {
-        if (data.success && data.checked_in) {
-          activateCountdown(data.checked_in_at, data.stay_duration_seconds, data.checked_out);
-        }
-      })
-      .catch(() => {});
+    if (window.IS_FLASK_BACKEND) {
+      fetch(`/api/pass-status/${encodeURIComponent(cleanId)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.success && data.checked_in) {
+            activateCountdown(data.checked_in_at, data.event_end_time, data.checked_out);
+          }
+        })
+        .catch(() => {});
+    }
   }
 
-  function activateCountdown(checkedInAt, totalSeconds, isExited) {
-    // Stop polling — we have the data
+  function activateCountdown(checkedInAt, eventEndTimeStr, isExited) {
     if (_passStatusPoll) { clearInterval(_passStatusPoll); _passStatusPoll = null; }
 
     const badge = document.getElementById('countdownStatusBadge');
@@ -364,15 +373,20 @@
       return;
     }
 
-    // Parse check-in timestamp
-    const entryTime = new Date(checkedInAt.replace(' ', 'T'));
-    const exitDeadline = new Date(entryTime.getTime() + totalSeconds * 1000);
+    // Target deadline: configured event_end_time or 2 hours from check-in
+    let exitDeadline;
+    if (eventEndTimeStr) {
+      exitDeadline = new Date(eventEndTimeStr);
+    } else {
+      const entryTime = checkedInAt ? new Date(checkedInAt.replace(' ', 'T')) : new Date();
+      exitDeadline = new Date(entryTime.getTime() + 2 * 3600 * 1000);
+    }
 
     if (badge) { badge.textContent = 'Active Inside Venue'; badge.style.background = 'var(--teal)'; badge.style.color = '#040D18'; }
 
     function tick() {
       const now = new Date();
-      const remaining = Math.max(0, Math.floor((exitDeadline - now) / 1000));
+      const remaining = Math.max(0, Math.floor((exitDeadline.getTime() - now.getTime()) / 1000));
 
       const h = Math.floor(remaining / 3600);
       const m = Math.floor((remaining % 3600) / 60);
@@ -381,24 +395,25 @@
 
       if (timer) timer.textContent = display;
 
-      const pct = Math.min(100, Math.max(0, (remaining / totalSeconds) * 100));
-      if (bar) {
-        bar.style.width = pct + '%';
-        bar.style.background = pct > 30 ? 'var(--teal)' : (pct > 10 ? '#F59E0B' : '#EF4444');
-      }
-
       if (remaining === 0) {
         clearInterval(_countdownTick);
         if (timer) timer.textContent = '00:00:00';
-        if (notice) notice.textContent = '⚠️ Stay time expired! Please exit the venue immediately.';
-        if (badge) { badge.textContent = 'Time Expired'; badge.style.background = '#EF4444'; }
+        if (notice) notice.innerHTML = '<strong style="color: #EF4444; font-size: 0.85rem;">Event ended, please exit</strong>';
+        if (badge) { badge.textContent = 'Event Ended'; badge.style.background = '#EF4444'; badge.style.color = '#fff'; }
+        if (bar) { bar.style.width = '0%'; bar.style.background = '#EF4444'; }
       } else {
         const exitStr = exitDeadline.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
-        if (notice) notice.textContent = `Exit by: ${exitStr} · Remaining: ${display}`;
+        if (notice) notice.textContent = `Event ends at ${exitStr} · Remaining: ${display}`;
+        if (bar) {
+          // Progress bar based on a 4-hour event span or relative remaining
+          const pct = Math.min(100, Math.max(0, (remaining / (4 * 3600)) * 100));
+          bar.style.width = pct + '%';
+          bar.style.background = pct > 25 ? 'var(--teal)' : '#EF4444';
+        }
       }
     }
 
-    tick(); // immediate update
+    tick();
     if (_countdownTick) clearInterval(_countdownTick);
     _countdownTick = setInterval(tick, 1000);
   }

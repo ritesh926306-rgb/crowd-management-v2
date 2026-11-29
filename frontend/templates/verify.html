@@ -37,6 +37,10 @@
         </button>
       </div>
 
+      <button type="button" onclick="openReportIncidentModal()" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem; color: #EF4444; border-color: rgba(239,68,68,0.4);" title="Report Gate Incident">
+        <span>⚠️</span> Report Incident
+      </button>
+
       <button type="button" onclick="handleGuardLogout()" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem; color: var(--amber); border-color: rgba(245,158,11,0.35);" title="Lock Gate Terminal">
         <span>🔒</span> Lock Portal
       </button>
@@ -103,20 +107,25 @@
       </p>
     </div>
 
-    <!-- Manual Code / ID Entry Form -->
-    <form onsubmit="return handleManualPassVerify(event)" style="display: flex; gap: 0.5rem; align-items: center;">
-      <input
-        type="text"
-        id="manualPassInput"
-        class="form-control"
-        placeholder="Enter Pass Code (e.g. REG-A1B2C3 or VG-VIS-10492)..."
-        style="text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;"
-        required
-      >
-      <button type="submit" class="btn btn-primary" style="white-space: nowrap; font-size: 0.82rem; padding: 0.5rem 1rem;">
-        <span>🔍</span> Verify Pass
-      </button>
-    </form>
+    <!-- Manual Code / ID Entry Fallback -->
+    <div style="margin-top: 0.5rem;">
+      <label for="manualPassInput" style="font-size: 0.75rem; color: var(--teal); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.35rem;">
+        Enter Pass ID manually:
+      </label>
+      <form onsubmit="return handleManualPassVerify(event)" style="display: flex; gap: 0.5rem; align-items: center;">
+        <input
+          type="text"
+          id="manualPassInput"
+          class="form-control"
+          placeholder="Enter Pass ID (e.g. VG-VIS-10492 or REG-A1B2C3)..."
+          style="text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;"
+          required
+        >
+        <button type="submit" class="btn btn-primary" style="white-space: nowrap; font-size: 0.82rem; padding: 0.5rem 1rem;">
+          <span>🔍</span> Verify Pass
+        </button>
+      </form>
+    </div>
 
   </div>
 
@@ -130,7 +139,7 @@
         Ready for Visitor Verification
       </h3>
       <p style="font-size: 0.82rem; max-width: 420px; margin: 0 auto; line-height: 1.5;">
-        Scan the QR pass presented on visitor mobile screen or type the pass code above.
+        Scan the QR pass presented on visitor mobile screen or enter pass ID manually above.
       </p>
     </div>
 
@@ -153,10 +162,14 @@
       </div>
 
       <!-- Info Grid -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1.25rem; font-size: 0.82rem;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1.25rem; font-size: 0.82rem;">
+        <div>
+          <span style="color: var(--text-muted); display: block; font-size: 0.7rem;">ASSIGNED GROUP</span>
+          <strong id="scanResultGroup" style="color: var(--teal);">Group A</strong>
+        </div>
         <div>
           <span style="color: var(--text-muted); display: block; font-size: 0.7rem;">ASSIGNED EXIT</span>
-          <strong id="scanResultGate" style="color: #fff;"></strong>
+          <strong id="scanResultGate" style="color: #fff;">Exit Gate A</strong>
         </div>
         <div>
           <span style="color: var(--text-muted); display: block; font-size: 0.7rem;">ENTRY STATUS</span>
@@ -420,14 +433,14 @@
         markBtn.style.background = 'var(--teal)';
         markBtn.textContent = '✅ Mark as Entered (Starts Stay Countdown)';
         tamperNotice.style.display = 'none';
-      } else if (color === 'ORANGE') {
+      } else if (color === 'ORANGE' || res.status === 'ALREADY_USED') {
         card.style.borderColor = '#F59E0B';
         card.style.background = 'rgba(245,158,11,0.06)';
         badge.style.background = '#F59E0B';
         badge.style.color = '#040D18';
-        badge.textContent = '🟠 ALREADY SCANNED — DUPLICATE ENTRY';
+        badge.textContent = 'Already used';
         markBtn.style.display = 'none';
-        tamperNotice.textContent = '⚠️ ANTI-PASSBACK ALERT: This pass was already admitted. Verify visitor identity.';
+        tamperNotice.textContent = '⚠️ Pass has already been verified and used for admission. Second entry is prohibited.';
         tamperNotice.style.display = 'block';
       } else if (color === 'GREY') {
         card.style.borderColor = '#94A8C5';
@@ -455,6 +468,7 @@
     document.getElementById('scanResultVisId').textContent = reg.visitor_id || activeScannedCode;
     document.getElementById('scanResultCode').textContent = reg.reg_code || activeScannedCode;
     document.getElementById('scanResultHeadcount').textContent = `${reg.group_count || 1} Person(s)`;
+    if (document.getElementById('scanResultGroup')) document.getElementById('scanResultGroup').textContent = reg.group_name || 'Group A';
     document.getElementById('scanResultGate').textContent = reg.assigned_gate || 'Exit Gate A';
     
     const statusText = document.getElementById('scanResultStatusText');
@@ -565,6 +579,26 @@
     if (confirm('Lock Guard Terminal and return to Login?')) {
       sessionStorage.removeItem('vg_guard');
       window.location.href = 'guard_login.html';
+    }
+  }
+
+  function openReportIncidentModal() {
+    const title = prompt('Enter Incident Type (e.g. Overcrowding, Medical, Blocked Exit):');
+    if (!title || !title.trim()) return;
+    const location = prompt('Location / Gate (e.g. Gate 1 Turnstile):', 'Gate 1 Turnstile') || 'Gate 1 Turnstile';
+    const description = prompt('Incident Description / Details:');
+    if (!description || !description.trim()) return;
+
+    if (window.staticReportIncident) {
+      const res = window.staticReportIncident({
+        title: title.trim(),
+        location: location.trim(),
+        description: description.trim(),
+        reported_by: 'Guard Gate Terminal'
+      });
+      alert(`⚠️ Incident Reported! (Ref: ${res.incident.id})\nLogged in command audit trail.`);
+    } else {
+      alert('Incident report logged.');
     }
   }
 

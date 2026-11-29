@@ -9,10 +9,12 @@
        SECTION 1: HERO & LIVE CAPACITY STATUS
        (Publicly visible on Home)
   ══════════════════════════════════════════════════════════ -->
-  <section class="hero-section" style="text-align: center; padding: 2.25rem 1.25rem 2.5rem; background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,255,198,0.12), transparent 70%); border-radius: var(--radius-lg); margin-bottom: 2rem; border: 1px solid rgba(0,255,198,0.15); box-shadow: var(--shadow-card);">
-    
+  <section class="hero-section"
+    style="text-align: center; padding: 2.25rem 1.25rem 2.5rem; background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,255,198,0.12), transparent 70%); border-radius: var(--radius-lg); margin-bottom: 2rem; border: 1px solid rgba(0,255,198,0.15); box-shadow: var(--shadow-card);">
+
     <!-- Status Pill -->
-    <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(0,255,198,0.08); border: 1px solid rgba(0,255,198,0.25); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 700; color: var(--teal); margin-bottom: 1rem;">
+    <div
+      style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(0,255,198,0.08); border: 1px solid rgba(0,255,198,0.25); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 700; color: var(--teal); margin-bottom: 1rem;">
       <span>🏛️</span>
       <span id="heroBadgeText">Official Venue Entry Pass</span>
       <span style="width: 6px; height: 6px; background: var(--teal); border-radius: 50%;"></span>
@@ -20,31 +22,42 @@
     </div>
 
     <!-- Event Title -->
-    <h1 id="heroEventTitle" style="font-size: clamp(1.6rem, 3.8vw, 2.6rem); font-weight: 800; color: #fff; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 0.65rem;">
+    <h1 id="heroEventTitle"
+      style="font-size: clamp(1.6rem, 3.8vw, 2.6rem); font-weight: 800; color: #fff; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 0.65rem;">
       {{ event_config.event_name | default('Community Cultural & Exhibition Gathering') }}
     </h1>
 
-    <p id="heroEventDesc" style="font-size: clamp(0.9rem, 1.6vw, 1.05rem); color: var(--text-secondary); max-width: 620px; margin: 0 auto 1.5rem; line-height: 1.6;">
-      {{ event_config.event_description | default('Fast 30-second registration. Receive your verified digital visitor ID card with assigned safe exit corridors.') }}
+    <p id="heroEventDesc"
+      style="font-size: clamp(0.9rem, 1.6vw, 1.05rem); color: var(--text-secondary); max-width: 620px; margin: 0 auto 1.5rem; line-height: 1.6;">
+      {{ event_config.event_description | default('Fast 30-second registration. Receive your verified digital visitor ID
+      card with assigned safe exit corridors.') }}
     </p>
 
     <!-- Event Meta Pills (Venue, Date, Time) -->
-    <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.75rem;">
-      <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.4rem 0.85rem; font-size: 0.82rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;">
-        <span>📍</span> <strong id="heroVenue">Venue: {{ event_config.event_venue | default('Main Exhibition Grounds') }}</strong>
+    <div
+      style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.75rem;">
+      <div
+        style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.4rem 0.85rem; font-size: 0.82rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;">
+        <span>📍</span> <strong id="heroVenue">Venue: {{ event_config.event_venue | default('Main Exhibition Grounds')
+          }}</strong>
       </div>
-      <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.4rem 0.85rem; font-size: 0.82rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;">
+      <div
+        style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.4rem 0.85rem; font-size: 0.82rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;">
         <span>📅</span> <strong id="heroDate">Date: {{ event_config.event_date | default('2026') }}</strong>
       </div>
-      <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.4rem 0.85rem; font-size: 0.82rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;">
+      <div
+        style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.4rem 0.85rem; font-size: 0.82rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;">
         <span>🚪</span> <strong>Entry: Gate 1 (Turnstiles)</strong>
       </div>
     </div>
 
     <!-- Live Capacity Status Card -->
-    <div style="max-width: 680px; margin: 0 auto 1.5rem; background: rgba(7,20,40,0.8); border: 1px solid rgba(0,255,198,0.22); border-radius: var(--radius-md); padding: 1.15rem 1.25rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem;">
-        <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--teal);">
+    <div
+      style="max-width: 680px; margin: 0 auto 1.5rem; background: rgba(7,20,40,0.8); border: 1px solid rgba(0,255,198,0.22); border-radius: var(--radius-md); padding: 1.15rem 1.25rem;">
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem;">
+        <span
+          style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--teal);">
           👥 Live Venue Capacity Status
         </span>
         <span id="capacityStatusBadge" class="badge badge-teal" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;">
@@ -53,12 +66,16 @@
       </div>
 
       <!-- Capacity Progress Bar -->
-      <div style="background: rgba(255,255,255,0.08); border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 0.75rem;">
-        <div id="capacityProgressBar" style="width: 15%; height: 100%; background: linear-gradient(90deg, #00FFC6, #3B82F6); border-radius: 999px; transition: width 0.5s ease;"></div>
+      <div
+        style="background: rgba(255,255,255,0.08); border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 0.75rem;">
+        <div id="capacityProgressBar"
+          style="width: 15%; height: 100%; background: linear-gradient(90deg, #00FFC6, #3B82F6); border-radius: 999px; transition: width 0.5s ease;">
+        </div>
       </div>
 
       <!-- Stats Grid -->
-      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; font-size: 0.8rem;">
+      <div
+        style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; font-size: 0.8rem;">
         <div>
           <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">TOTAL CAPACITY</span>
           <strong id="statCapacityMax" style="color: #fff; font-size: 1.05rem;">1,000</strong>
@@ -76,7 +93,8 @@
 
     <!-- Quick Navigation Action Buttons -->
     <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.85rem;">
-      <a href="#registrationSection" class="btn btn-primary" style="min-width: 200px; font-weight: 700; padding: 0.75rem 1.25rem;">
+      <a href="#registrationSection" class="btn btn-primary"
+        style="min-width: 200px; font-weight: 700; padding: 0.75rem 1.25rem;">
         <span>📝</span> Register Pass (30s)
       </a>
       <a href="#checkPassSection" class="btn btn-outline" style="min-width: 200px; padding: 0.75rem 1.25rem;">
@@ -104,50 +122,66 @@
     </div>
 
     <!-- Card Badge Wrapper -->
-    <div id="visitorCardWrapper" class="card" style="max-width: 680px; margin: 0 auto; background: linear-gradient(145deg, #0A1C35, #040D18); border: 2px solid rgba(0,255,198,0.35); border-radius: var(--radius-lg); box-shadow: 0 12px 40px rgba(0,0,0,0.6), 0 0 30px rgba(0,255,198,0.15); overflow: hidden; position: relative;">
-      
+    <div id="visitorCardWrapper" class="card"
+      style="max-width: 680px; margin: 0 auto; background: linear-gradient(145deg, #0A1C35, #040D18); border: 2px solid rgba(0,255,198,0.35); border-radius: var(--radius-lg); box-shadow: 0 12px 40px rgba(0,0,0,0.6), 0 0 30px rgba(0,255,198,0.15); overflow: hidden; position: relative;">
+
       <!-- Top Colored Stripe -->
-      <div style="background: linear-gradient(90deg, #00FFC6, #3B82F6, #A855F7, #00FFC6); height: 6px; width: 100%;"></div>
+      <div style="background: linear-gradient(90deg, #00FFC6, #3B82F6, #A855F7, #00FFC6); height: 6px; width: 100%;">
+      </div>
 
       <!-- Card Header -->
-      <div style="padding: 1rem 1.25rem; background: rgba(0,0,0,0.35); border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+      <div
+        style="padding: 1rem 1.25rem; background: rgba(0,0,0,0.35); border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
         <div style="display: flex; align-items: center; gap: 0.65rem;">
-          <div style="width: 38px; height: 38px; background: rgba(0,255,198,0.12); border: 1px solid rgba(0,255,198,0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+          <div
+            style="width: 38px; height: 38px; background: rgba(0,255,198,0.12); border: 1px solid rgba(0,255,198,0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
             🏛️
           </div>
           <div>
-            <span style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); font-weight: 800; display: block;">
+            <span
+              style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); font-weight: 800; display: block;">
               DIGITAL ENTRY PASS
             </span>
             <strong id="cardEventTitle" style="font-size: 0.95rem; color: #fff;">Community Gathering</strong>
           </div>
         </div>
 
-        <span id="cardStatusBadge" class="badge badge-teal" style="font-size: 0.72rem; padding: 0.25rem 0.65rem; font-weight: 800;">
+        <span id="cardStatusBadge" class="badge badge-teal"
+          style="font-size: 0.72rem; padding: 0.25rem 0.65rem; font-weight: 800;">
           ✅ VALID PASS
         </span>
       </div>
 
       <!-- Card Body Grid -->
-      <div style="padding: 1.5rem 1.25rem; display: grid; grid-template-columns: 1fr auto; gap: 1.25rem; align-items: center;">
-        
+      <div
+        style="padding: 1.5rem 1.25rem; display: grid; grid-template-columns: 1fr auto; gap: 1.25rem; align-items: center;">
+
         <!-- Left: Visitor Details -->
         <div>
-          <span style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">VISITOR NAME</span>
+          <span
+            style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">VISITOR
+            NAME</span>
           <h2 id="cardVisitorName" style="font-size: 1.45rem; font-weight: 900; color: #fff; margin: 0.1rem 0 0.4rem;">
             Rajesh Kumar
           </h2>
 
           <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
-            <div style="background: rgba(0,255,198,0.1); border: 1px solid rgba(0,255,198,0.25); border-radius: 6px; padding: 0.2rem 0.55rem; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--teal);">
+            <div
+              style="background: rgba(0,255,198,0.1); border: 1px solid rgba(0,255,198,0.25); border-radius: 6px; padding: 0.2rem 0.55rem; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--teal);">
               ID: <span id="cardVisitorId">VG-VIS-10492</span>
             </div>
-            <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 6px; padding: 0.2rem 0.55rem; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; color: var(--text-secondary);">
+            <div
+              style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 6px; padding: 0.2rem 0.55rem; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; color: var(--text-secondary);">
               REF: <span id="cardRegCode">REG-A1B2C3</span>
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.65rem; background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.75rem; margin-bottom: 1rem; font-size: 0.8rem;">
+          <div
+            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.75rem; margin-bottom: 1rem; font-size: 0.8rem;">
+            <div>
+              <span style="color: var(--text-muted); display: block; font-size: 0.68rem;">GROUP</span>
+              <strong id="cardGroupName" style="color: var(--teal);">Group A</strong>
+            </div>
             <div>
               <span style="color: var(--text-muted); display: block; font-size: 0.68rem;">GROUP SIZE</span>
               <strong id="cardGroupSize" style="color: #fff;">1 Person (Solo)</strong>
@@ -159,63 +193,81 @@
           </div>
 
           <!-- Assigned Exit Gate -->
-          <div style="background: rgba(0,173,181,0.08); border-left: 3px solid var(--teal); border-radius: 4px; padding: 0.5rem 0.75rem;">
-            <span style="font-size: 0.65rem; text-transform: uppercase; color: var(--teal); font-weight: 800; display: block;">
+          <div
+            style="background: rgba(0,173,181,0.08); border-left: 3px solid var(--teal); border-radius: 4px; padding: 0.5rem 0.75rem;">
+            <span
+              style="font-size: 0.65rem; text-transform: uppercase; color: var(--teal); font-weight: 800; display: block;">
               ASSIGNED EXIT CORRIDOR
             </span>
-            <strong id="cardAssignedGate" style="font-size: 0.88rem; color: #fff;">Exit Gate A (North Promenade)</strong>
+            <strong id="cardAssignedGate" style="font-size: 0.88rem; color: #fff;">Exit Gate A (North
+              Promenade)</strong>
           </div>
 
           <!-- Live Reverse Countdown Timer Box -->
-          <div id="cardCountdownContainer" style="background: rgba(0, 255, 198, 0.08); border: 1.5px solid rgba(0, 255, 198, 0.3); border-radius: 8px; padding: 0.65rem 0.85rem; margin-top: 0.75rem;">
+          <div id="cardCountdownContainer"
+            style="background: rgba(0, 255, 198, 0.08); border: 1.5px solid rgba(0, 255, 198, 0.3); border-radius: 8px; padding: 0.65rem 0.85rem; margin-top: 0.75rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem;">
               <span style="font-size: 0.68rem; text-transform: uppercase; color: var(--teal); font-weight: 800;">
-                ⏱️ VENUE TIME REMAINING
+                ⏱️ EVENT COUNTDOWN
               </span>
-              <span id="countdownStatusBadge" class="badge badge-teal" style="font-size: 0.65rem; padding: 0.15rem 0.45rem;">
+              <span id="countdownStatusBadge" class="badge badge-teal"
+                style="font-size: 0.65rem; padding: 0.15rem 0.45rem;">
                 Ready for Entry
               </span>
             </div>
-            <div id="cardCountdownTimer" style="font-size: 1.35rem; font-weight: 900; font-family: monospace; color: #fff; letter-spacing: 0.04em;">
+            <div id="cardCountdownTimer"
+              style="font-size: 1.35rem; font-weight: 900; font-family: monospace; color: #fff; letter-spacing: 0.04em;">
               --:--:--
             </div>
             <div id="cardCountdownNotice" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem;">
-              Countdown begins once admitted at Gate 1 Turnstile.
+              Countdown begins once admitted at Gate Turnstile.
             </div>
-            <div style="background: rgba(255,255,255,0.1); height: 5px; border-radius: 3px; overflow: hidden; margin-top: 0.4rem;">
-              <div id="cardCountdownBar" style="background: var(--teal); height: 100%; width: 100%; transition: width 1s linear;"></div>
+            <div
+              style="background: rgba(255,255,255,0.1); height: 5px; border-radius: 3px; overflow: hidden; margin-top: 0.4rem;">
+              <div id="cardCountdownBar"
+                style="background: var(--teal); height: 100%; width: 100%; transition: width 1s linear;"></div>
             </div>
           </div>
         </div>
 
-        <!-- Right: Real Optical Camera-Scannable QR Code -->
-        <div style="text-align: center; background: #fff; padding: 0.6rem; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);">
-          <div id="cardQrCodeContainer" style="width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; position: relative;">
-            <canvas id="cardQrCanvas" width="140" height="140" style="display: none; width: 140px; height: 140px;"></canvas>
-            <img id="cardQrImg" src="" alt="Pass QR Code" style="width: 140px; height: 140px; display: block; border-radius: 6px; object-fit: contain;">
+        <!-- Right: Real Optical Camera-Scannable QR Code (>=220px, ecc=M, margin=4, black on white) -->
+        <div
+          style="text-align: center; background: #fff; padding: 0.75rem; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); align-self: start;">
+          <div id="cardQrCodeContainer"
+            style="width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; position: relative; background: #fff;">
+            <canvas id="cardQrCanvas" width="220" height="220"
+              style="display: none; width: 220px; height: 220px;"></canvas>
+            <img id="cardQrImg" src="" alt="Pass QR Code"
+              style="width: 220px; height: 220px; display: block; border-radius: 0; object-fit: contain; image-rendering: pixelated;">
           </div>
-          <span style="font-size: 0.65rem; color: #000; font-weight: 800; display: block; margin-top: 0.25rem;">SCAN AT GATE 1</span>
+          <span style="font-size: 0.75rem; color: #000; font-weight: 800; display: block; margin-top: 0.4rem; letter-spacing: 0.04em;">SCAN AT GATE</span>
         </div>
 
       </div>
 
       <!-- Accompanying Members list (if any) -->
-      <div id="cardMembersSection" style="display: none; padding: 0.75rem 1.25rem; background: rgba(0,0,0,0.2); border-top: 1px solid var(--glass-border); font-size: 0.78rem;">
-        <span style="color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.35rem;">
+      <div id="cardMembersSection"
+        style="display: none; padding: 0.75rem 1.25rem; background: rgba(0,0,0,0.2); border-top: 1px solid var(--glass-border); font-size: 0.78rem;">
+        <span
+          style="color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.35rem;">
           Accompanying Family / Group Members:
         </span>
         <div id="cardMembersList" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
       </div>
 
       <!-- Action Buttons Toolbar -->
-      <div style="padding: 1rem 1.25rem; background: rgba(0,0,0,0.3); border-top: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;">
-        <button type="button" onclick="downloadVisitorCardImage()" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.5rem 1rem;">
+      <div
+        style="padding: 1rem 1.25rem; background: rgba(0,0,0,0.3); border-top: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;">
+        <button type="button" onclick="downloadVisitorCardImage()" class="btn btn-primary"
+          style="font-size: 0.82rem; padding: 0.5rem 1rem;">
           <span>📱</span> Download Pass Image (PNG)
         </button>
-        <button type="button" onclick="window.print()" class="btn btn-navy" style="font-size: 0.82rem; padding: 0.5rem 1rem;">
+        <button type="button" onclick="window.print()" class="btn btn-navy"
+          style="font-size: 0.82rem; padding: 0.5rem 1rem;">
           <span>🖨️</span> Print / Save PDF
         </button>
-        <button type="button" onclick="closeInstantCard()" class="btn btn-outline" style="font-size: 0.82rem; padding: 0.5rem 0.85rem;">
+        <button type="button" onclick="closeInstantCard()" class="btn btn-outline"
+          style="font-size: 0.82rem; padding: 0.5rem 0.85rem;">
           ✕ Register Another
         </button>
       </div>
@@ -241,15 +293,19 @@
     </div>
 
     <!-- Registration Card Form -->
-    <div class="card" style="max-width: 720px; margin: 0 auto; border: 1px solid rgba(0,255,198,0.22); padding: 1.75rem 1.5rem; box-shadow: var(--shadow-card);">
-      
+    <div class="card"
+      style="max-width: 720px; margin: 0 auto; border: 1px solid rgba(0,255,198,0.22); padding: 1.75rem 1.5rem; box-shadow: var(--shadow-card);">
+
       <!-- Capacity Alert Notice if Full -->
-      <div id="capacityFullAlert" style="display: none; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); border-radius: var(--radius-md); padding: 0.85rem 1rem; margin-bottom: 1.25rem; text-align: center; color: #FCA5A5; font-size: 0.85rem;">
-        🚫 <strong>Venue Capacity Full:</strong> Maximum permitted registrations reached. Online registrations are temporarily closed.
+      <div id="capacityFullAlert"
+        style="display: none; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); border-radius: var(--radius-md); padding: 0.85rem 1rem; margin-bottom: 1.25rem; text-align: center; color: #FCA5A5; font-size: 0.85rem;">
+        🚫 <strong>Venue Capacity Full:</strong> Maximum permitted registrations reached. Online registrations are
+        temporarily closed.
       </div>
 
       <!-- Quick Tips Notice -->
-      <div style="background: rgba(0,255,198,0.05); border: 1px solid rgba(0,255,198,0.2); border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.82rem; color: var(--text-primary);">
+      <div
+        style="background: rgba(0,255,198,0.05); border: 1px solid rgba(0,255,198,0.2); border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.82rem; color: var(--text-primary);">
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span>⏱️</span>
           <span>Takes only <strong>30–60 seconds</strong>. Free registration.</span>
@@ -257,12 +313,14 @@
         <span class="badge badge-teal" style="font-size: 0.68rem; padding: 0.15rem 0.5rem;">Instant QR Pass</span>
       </div>
 
-      <form id="publicRegisterForm" action="{{ url_for('register') }}" method="POST" onsubmit="return handlePublicRegister(event)">
+      <form id="publicRegisterForm" action="{{ url_for('register') }}" method="POST"
+        onsubmit="return handlePublicRegister(event)">
         <input type="hidden" name="language" value="en">
 
         <!-- Full Name & Mobile Number (2-Column Grid) -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.15rem;">
-          
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.15rem;">
+
           <!-- Full Name -->
           <div class="form-group" style="margin: 0;">
             <label for="primary_name" class="form-label" style="font-weight: 700; color: #fff; font-size: 0.88rem;">
@@ -272,9 +330,12 @@
               <input type="text" id="primary_name" name="primary_name" class="form-control"
                 placeholder="e.g. Rajesh Kumar" required maxlength="80" autocomplete="name"
                 style="padding-left: 2.3rem;">
-              <span style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.95rem; color: var(--text-muted);">👤</span>
+              <span
+                style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.95rem; color: var(--text-muted);">👤</span>
             </div>
-            <span class="helper-text" id="nameError" style="display:none; color: var(--red); font-size: 0.76rem; margin-top: 0.25rem;">Please enter your full name.</span>
+            <span class="helper-text" id="nameError"
+              style="display:none; color: var(--red); font-size: 0.76rem; margin-top: 0.25rem;">Please enter your full
+              name.</span>
           </div>
 
           <!-- Mobile Number -->
@@ -283,28 +344,34 @@
               Mobile Number (10 Digits) <span class="required" style="color: var(--teal);">*</span>
             </label>
             <div style="position: relative;">
-              <input type="tel" id="mobile" name="mobile" class="form-control"
-                placeholder="e.g. 9876543210" required maxlength="10" pattern="[0-9]{10}" autocomplete="tel"
+              <input type="tel" id="mobile" name="mobile" class="form-control" placeholder="e.g. 9876543210" required
+                maxlength="10" pattern="[0-9]{10}" autocomplete="tel"
                 oninput="this.value = this.value.replace(/[^0-9]/g, '');"
                 style="padding-left: 2.3rem; font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;">
-              <span style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.95rem; color: var(--text-muted);">📱</span>
+              <span
+                style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.95rem; color: var(--text-muted);">📱</span>
             </div>
-            <span class="helper-text" id="mobileError" style="display:none; color: var(--red); font-size: 0.76rem; margin-top: 0.25rem;">Enter a valid 10-digit mobile number.</span>
+            <span class="helper-text" id="mobileError"
+              style="display:none; color: var(--red); font-size: 0.76rem; margin-top: 0.25rem;">Enter a valid 10-digit
+              mobile number.</span>
           </div>
 
         </div>
 
         <!-- Age & Number of People (2-Column Grid) -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.15rem;">
-          
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.15rem;">
+
           <!-- Age -->
           <div class="form-group" style="margin: 0;">
             <label for="age" class="form-label" style="font-weight: 700; color: #fff; font-size: 0.88rem;">
               Age (Years) <span class="required" style="color: var(--teal);">*</span>
             </label>
-            <input type="number" id="age" name="age" class="form-control"
-              placeholder="e.g. 28" required min="1" max="120">
-            <span class="helper-text" id="ageError" style="display:none; color: var(--red); font-size: 0.76rem; margin-top: 0.25rem;">Please enter a valid age (1-120).</span>
+            <input type="number" id="age" name="age" class="form-control" placeholder="e.g. 28" required min="1"
+              max="120">
+            <span class="helper-text" id="ageError"
+              style="display:none; color: var(--red); font-size: 0.76rem; margin-top: 0.25rem;">Please enter a valid age
+              (1-120).</span>
           </div>
 
           <!-- Number of People -->
@@ -312,7 +379,8 @@
             <label for="group_count" class="form-label" style="font-weight: 700; color: #fff; font-size: 0.88rem;">
               Number of People <span class="required" style="color: var(--teal);">*</span>
             </label>
-            <select id="group_count" name="group_count" class="form-control" onchange="handleGroupCountChange(this.value)">
+            <select id="group_count" name="group_count" class="form-control"
+              onchange="handleGroupCountChange(this.value)">
               <option value="1" selected>1 Person (Solo Entry)</option>
               <option value="2">2 Persons (Pair)</option>
               <option value="3">3 Persons (Small Family / Group)</option>
@@ -327,7 +395,8 @@
 
         <!-- Optional City / Home Address -->
         <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label for="address" class="form-label" style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
+          <label for="address" class="form-label"
+            style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
             <span style="font-weight: 700; color: #fff;">City / Address</span>
             <span style="font-size: 0.72rem; color: var(--text-muted);">Optional</span>
           </label>
@@ -336,13 +405,16 @@
         </div>
 
         <!-- Optional Family / Group Members Section -->
-        <div id="familyMembersSection" style="display: none; background: rgba(0,0,0,0.3); border: 1px dashed var(--glass-border); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
+        <div id="familyMembersSection"
+          style="display: none; background: rgba(0,0,0,0.3); border: 1px dashed var(--glass-border); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
             <div>
               <strong style="color: var(--teal); font-size: 0.85rem;">👥 Additional Group Members (Optional)</strong>
-              <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0.1rem 0 0;">Add names and ages of accompanying family members.</p>
+              <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0.1rem 0 0;">Add names and ages of
+                accompanying family members.</p>
             </div>
-            <button type="button" onclick="addFamilyMemberRow()" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+            <button type="button" onclick="addFamilyMemberRow()" class="btn btn-outline"
+              style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
               + Add Member
             </button>
           </div>
@@ -351,7 +423,8 @@
 
         <!-- Submit Button -->
         <div style="text-align: center; margin-top: 1rem;">
-          <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-lg" style="width: 100%; max-width: 420px; font-weight: 800; font-size: 1rem; padding: 0.8rem 1.5rem; box-shadow: 0 4px 20px rgba(0,255,198,0.25);">
+          <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-lg"
+            style="width: 100%; max-width: 420px; font-weight: 800; font-size: 1rem; padding: 0.8rem 1.5rem; box-shadow: 0 4px 20px rgba(0,255,198,0.25);">
             <span>🎟️</span> <span id="registerSubmitText">Register &amp; Generate Digital ID Card</span>
           </button>
           <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">
@@ -367,47 +440,54 @@
        SECTION 4: CHECK MY PASS (Self-Service Lookup)
        (Publicly visible on Home)
   ══════════════════════════════════════════════════════════ -->
-  <section id="checkPassSection" style="scroll-margin-top: 3.5rem; margin-bottom: 2.5rem; background: rgba(15,23,42,0.6); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 1.75rem 1.25rem;">
+  <section id="checkPassSection"
+    style="scroll-margin-top: 3.5rem; margin-bottom: 2.5rem; background: rgba(15,23,42,0.6); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 1.75rem 1.25rem;">
     <div style="text-align: center; margin-bottom: 1.25rem;">
-      <span class="badge badge-teal" style="font-size: 0.72rem; padding: 0.2rem 0.65rem; margin-bottom: 0.35rem;">Self Service</span>
+      <span class="badge badge-teal" style="font-size: 0.72rem; padding: 0.2rem 0.65rem; margin-bottom: 0.35rem;">Self
+        Service</span>
       <h2 style="font-size: 1.45rem; font-weight: 800; color: #fff;">
         Check My Registration Pass
       </h2>
       <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 480px; margin: 0 auto;">
-        Already registered? Enter your Registration ID or Code along with your registered 10-digit mobile number to view and download your ID Card.
+        Already registered? Enter your Registration ID or Code along with your registered 10-digit mobile number to view
+        and download your ID Card.
       </p>
     </div>
 
     <div style="max-width: 520px; margin: 0 auto;">
       <form id="checkPassForm" onsubmit="return handleCheckPass(event)">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; margin-bottom: 1rem;">
-          
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; margin-bottom: 1rem;">
+
           <div>
-            <label for="lookup_code" class="form-label" style="font-weight: 700; color: var(--teal); font-size: 0.82rem;">
+            <label for="lookup_code" class="form-label"
+              style="font-weight: 700; color: var(--teal); font-size: 0.82rem;">
               Pass ID or Reg Code <span class="required">*</span>
             </label>
-            <input type="text" id="lookup_code" class="form-control"
-              placeholder="e.g. VG-VIS-10492 or REG-A1B2C3" required
-              style="text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;">
+            <input type="text" id="lookup_code" class="form-control" placeholder="e.g. VG-VIS-10492 or REG-A1B2C3"
+              required style="text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;">
           </div>
 
           <div>
-            <label for="lookup_phone" class="form-label" style="font-weight: 700; color: var(--teal); font-size: 0.82rem;">
+            <label for="lookup_phone" class="form-label"
+              style="font-weight: 700; color: var(--teal); font-size: 0.82rem;">
               Registered Mobile (10 Digits) <span class="required">*</span>
             </label>
-            <input type="tel" id="lookup_phone" class="form-control"
-              placeholder="e.g. 9876543210" required maxlength="10" pattern="[0-9]{10}"
-              oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+            <input type="tel" id="lookup_phone" class="form-control" placeholder="e.g. 9876543210" required
+              maxlength="10" pattern="[0-9]{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '');"
               style="font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;">
           </div>
 
         </div>
 
-        <button type="submit" id="checkPassBtn" class="btn btn-outline btn-block" style="font-weight: 700; padding: 0.65rem;">
+        <button type="submit" id="checkPassBtn" class="btn btn-outline btn-block"
+          style="font-weight: 700; padding: 0.65rem;">
           <span>🔍</span> Lookup &amp; Display My ID Card
         </button>
 
-        <div id="checkPassError" style="display: none; margin-top: 0.85rem; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-sm); color: #FCA5A5; padding: 0.6rem 0.85rem; font-size: 0.8rem; text-align: center;"></div>
+        <div id="checkPassError"
+          style="display: none; margin-top: 0.85rem; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-sm); color: #FCA5A5; padding: 0.6rem 0.85rem; font-size: 0.8rem; text-align: center;">
+        </div>
       </form>
     </div>
   </section>
@@ -429,19 +509,22 @@
       <div class="card" style="padding: 1.25rem; text-align: center;">
         <div style="font-size: 2rem; margin-bottom: 0.5rem;">🛡️</div>
         <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Digital Visitor ID</h4>
-        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Official pass with verified QR code for turnstile scanning.</p>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Official pass with verified QR
+          code for turnstile scanning.</p>
       </div>
 
       <div class="card" style="padding: 1.25rem; text-align: center;">
         <div style="font-size: 2rem; margin-bottom: 0.5rem;">👨‍👩‍👦</div>
         <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Family Pass</h4>
-        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Register companions together under one master digital pass.</p>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Register companions together under
+          one master digital pass.</p>
       </div>
 
       <div class="card" style="padding: 1.25rem; text-align: center;">
         <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚪</div>
         <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Designated Exits</h4>
-        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Smart exit gate allocation prevents congestion at departure.</p>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Smart exit gate allocation
+          prevents congestion at departure.</p>
       </div>
     </div>
   </section>
@@ -461,24 +544,29 @@
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
       <div class="card" style="border-top: 3px solid var(--teal); padding: 1.15rem;">
-        <span style="font-size: 0.7rem; text-transform: uppercase; color: var(--teal); font-weight: 800;">🚪 ENTRANCE</span>
+        <span style="font-size: 0.7rem; text-transform: uppercase; color: var(--teal); font-weight: 800;">🚪
+          ENTRANCE</span>
         <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0.2rem 0;">Gate 1 (Main Entrance)</h4>
-        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Main entrance equipped with turnstile QR verification.</p>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Main entrance equipped with turnstile QR
+          verification.</p>
       </div>
       <div class="card" style="border-top: 3px solid #00ADB5; padding: 1.15rem;">
         <span style="font-size: 0.7rem; text-transform: uppercase; color: #00ADB5; font-weight: 800;">🚶 EXIT A</span>
         <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0.2rem 0;">Exit Gate A (North)</h4>
-        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Leads toward Main Boulevard and North Transit Plaza.</p>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Leads toward Main Boulevard and North
+          Transit Plaza.</p>
       </div>
       <div class="card" style="border-top: 3px solid #3B82F6; padding: 1.15rem;">
         <span style="font-size: 0.7rem; text-transform: uppercase; color: #3B82F6; font-weight: 800;">🚶 EXIT B</span>
         <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0.2rem 0;">Exit Gate B (East)</h4>
-        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Direct access to Metro Feeder Shuttle.</p>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Direct access to Metro Feeder Shuttle.
+        </p>
       </div>
       <div class="card" style="border-top: 3px solid #F59E0B; padding: 1.15rem;">
         <span style="font-size: 0.7rem; text-transform: uppercase; color: #F59E0B; font-weight: 800;">🚶 EXIT C</span>
         <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0.2rem 0;">Exit Gate C (South)</h4>
-        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Connects to Parking Area B and Ring Road.</p>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Connects to Parking Area B and Ring Road.
+        </p>
       </div>
     </div>
   </section>
@@ -486,7 +574,8 @@
   <!-- ══════════════════════════════════════════════════════════
        SECTION 7: SAFETY GUIDELINES (HIDDEN BY DEFAULT · ADMIN TOGGLEABLE)
   ══════════════════════════════════════════════════════════ -->
-  <section id="safetyGuidelinesSection" class="admin-toggle-section" style="display: none; background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem;">
+  <section id="safetyGuidelinesSection" class="admin-toggle-section"
+    style="display: none; background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem;">
     <div style="text-align: center; margin-bottom: 1.25rem;">
       <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-primary);">
         🏥 Visitor Safety Guidelines
@@ -496,12 +585,15 @@
       </p>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; font-size: 0.82rem; color: var(--text-secondary);">
-      <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem;">
+    <div
+      style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; font-size: 0.82rem; color: var(--text-secondary);">
+      <div
+        style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem;">
         <strong style="color: #4ADE80; display: block; margin-bottom: 0.25rem;">🚑 Medical Assistance</strong>
         First-aid booths and paramedics are positioned at all designated exit corridors.
       </div>
-      <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem;">
+      <div
+        style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem;">
         <strong style="color: var(--teal); display: block; margin-bottom: 0.25rem;">🚶 Exit Discipline</strong>
         Please depart through your assigned exit gate to maintain balanced crowd dispersion.
       </div>
@@ -669,12 +761,16 @@
   }
 
   function renderInstantIdCard(pass) {
-    document.getElementById('cardVisitorName').textContent = pass.primary_name;
-    document.getElementById('cardVisitorId').textContent = pass.visitor_id || pass.reg_code;
-    document.getElementById('cardRegCode').textContent = pass.reg_code;
-    document.getElementById('cardGroupSize').textContent = `${pass.group_count} ${pass.group_count === 1 ? 'Person (Solo)' : 'Persons'}`;
-    document.getElementById('cardAge').textContent = `${pass.age} Yrs`;
-    document.getElementById('cardAssignedGate').textContent = pass.assigned_gate || 'Exit Gate A (North Promenade)';
+    if (document.getElementById('cardVisitorName')) document.getElementById('cardVisitorName').textContent = pass.primary_name;
+    if (document.getElementById('cardVisitorId')) document.getElementById('cardVisitorId').textContent = pass.visitor_id || pass.reg_code;
+    if (document.getElementById('cardRegCode')) document.getElementById('cardRegCode').textContent = pass.reg_code;
+    if (document.getElementById('cardGroupName')) document.getElementById('cardGroupName').textContent = pass.group_name || 'Group A';
+    if (document.getElementById('cardGroupSize')) document.getElementById('cardGroupSize').textContent = `${pass.group_count} ${pass.group_count === 1 ? 'Person (Solo)' : 'Persons'}`;
+    if (document.getElementById('cardAge')) document.getElementById('cardAge').textContent = `${pass.age} Yrs`;
+    if (document.getElementById('cardAssignedGate')) document.getElementById('cardAssignedGate').textContent = pass.assigned_gate || 'Exit Gate A (North Promenade)';
+
+    // Cache pass for offline access without internet
+    try { localStorage.setItem('vg_offline_pass', JSON.stringify(pass)); } catch(e){}
 
     // Accompanying members
     const membersSec = document.getElementById('cardMembersSection');
@@ -691,8 +787,9 @@
       membersList.innerHTML = '';
     }
 
-    // Generate dynamic QR and start stay countdown
-    drawPassQr(pass.reg_code);
+    // Generate dynamic QR (ONLY short pass ID) and start countdown
+    const shortId = pass.visitor_id || pass.reg_code;
+    drawPassQr(shortId);
     startVisitorCountdown(pass);
 
     // Show section and scroll smoothly
@@ -710,17 +807,18 @@
     document.getElementById('registrationSection').scrollIntoView({ behavior: 'smooth' });
   }
 
-  function drawPassQr(regCode) {
+  function drawPassQr(shortPassId) {
+    const cleanId = (shortPassId || '').trim();
     const qrImg = document.getElementById('cardQrImg');
     const canvas = document.getElementById('cardQrCanvas');
-    
-    // Real optical camera-scannable QR matrix URL
-    const realQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(regCode)}`;
-    
+
+    // Real optical camera-scannable QR: black on white, ecc=M, margin=4, >=220px, ONLY short pass ID
+    const realQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(cleanId)}&ecc=M&margin=4&color=0-0-0&bgcolor=255-255-255`;
+
     if (qrImg) {
       qrImg.src = realQrUrl;
       qrImg.style.display = 'block';
-      qrImg.onerror = function() {
+      qrImg.onerror = function () {
         qrImg.style.display = 'none';
         if (canvas) canvas.style.display = 'block';
       };
@@ -728,32 +826,15 @@
 
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const size = 140;
+    const size = 220;
     canvas.width = size;
     canvas.height = size;
-
-    // Background
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, size, size);
-
-    // Decorative simulated high-density QR grid
     ctx.fillStyle = '#000000';
-    const cell = 7;
-    drawQrFinder(ctx, 10, 10, 35);
-    drawQrFinder(ctx, size - 45, 10, 35);
-    drawQrFinder(ctx, 10, size - 45, 35);
-
-    let hash = 0;
-    for (let i = 0; i < regCode.length; i++) hash = ((hash << 5) - hash) + regCode.charCodeAt(i);
-    for (let x = 7; x < size - 7; x += cell) {
-      for (let y = 7; y < size - 7; y += cell) {
-        if ((x < 50 && y < 50) || (x > size - 55 && y < 50) || (x < 50 && y > size - 55)) continue;
-        const seed = Math.sin(hash + x * 13 + y * 17) * 10000;
-        if ((seed - Math.floor(seed)) > 0.45) {
-          ctx.fillRect(x, y, cell - 1, cell - 1);
-        }
-      }
-    }
+    drawQrFinder(ctx, 15, 15, 45);
+    drawQrFinder(ctx, size - 60, 15, 45);
+    drawQrFinder(ctx, 15, size - 60, 45);
   }
 
   let countdownInterval = null;
@@ -765,73 +846,70 @@
     const noticeEl = document.getElementById('cardCountdownNotice');
     const barEl = document.getElementById('cardCountdownBar');
 
-    const cfg = (typeof getEventConfig === 'function') ? getEventConfig() : { visitor_stay_duration: 120 };
-    const stayMins = parseInt(pass.stay_duration_minutes || cfg.visitor_stay_duration, 10) || 120;
-    const totalMs = stayMins * 60 * 1000;
-
+    const cfg = (typeof getEventConfig === 'function') ? getEventConfig() : { event_end_time: '2026-11-25T22:00' };
     const isAdmitted = pass.checked_in === 1;
     const isExited = pass.checked_out === 1;
 
     if (isExited) {
-      if (badgeEl) { badgeEl.textContent = 'Checked Out'; badgeEl.className = 'badge badge-outline'; }
-      if (timerEl) { timerEl.textContent = 'COMPLETED'; timerEl.style.color = '#9CA3AF'; }
-      if (noticeEl) { noticeEl.textContent = 'Visitor has departed the venue via designated exit gates.'; }
+      if (badgeEl) { badgeEl.textContent = 'Exited Venue'; badgeEl.className = 'badge badge-outline'; }
+      if (timerEl) { timerEl.textContent = '00:00:00'; timerEl.style.color = '#9CA3AF'; }
+      if (noticeEl) { noticeEl.textContent = 'You have departed the venue. Thank you for visiting!'; }
       if (barEl) { barEl.style.width = '0%'; barEl.style.background = '#6B7280'; }
       return;
     }
 
     if (!isAdmitted) {
       if (badgeEl) { badgeEl.textContent = 'Ready for Entry'; badgeEl.className = 'badge badge-teal'; }
-      const hrs = Math.floor(stayMins / 60);
-      const mins = stayMins % 60;
-      if (timerEl) { timerEl.textContent = `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:00`; timerEl.style.color = '#fff'; }
-      if (noticeEl) { noticeEl.textContent = `Allowed Stay: ${stayMins} mins (Countdown begins upon Gate 1 turnstile check-in).`; }
+      if (timerEl) { timerEl.textContent = '--:--:--'; timerEl.style.color = '#fff'; }
+      if (noticeEl) { noticeEl.textContent = 'Countdown to event end begins once admitted at Gate Turnstile.'; }
       if (barEl) { barEl.style.width = '100%'; barEl.style.background = 'var(--teal)'; }
       return;
     }
 
-    let deadline = pass.exit_deadline;
-    if (!deadline && pass.entry_timestamp) {
-      deadline = pass.entry_timestamp + totalMs;
-    } else if (!deadline) {
-      deadline = Date.now() + totalMs;
+    // Fixed event end time countdown
+    let deadline;
+    if (cfg.event_end_time) {
+      deadline = new Date(cfg.event_end_time).getTime();
+    } else {
+      const entryTime = pass.checked_in_at ? new Date(pass.checked_in_at.replace(' ', 'T')).getTime() : Date.now();
+      deadline = entryTime + 2 * 3600 * 1000;
     }
 
+    if (badgeEl) { badgeEl.textContent = 'Active Inside Venue'; badgeEl.className = 'badge badge-teal'; }
+
     function updateTick() {
-      const remainingMs = deadline - Date.now();
-      if (remainingMs <= 0) {
-        if (timerEl) { timerEl.textContent = '00:00:00 (EXPIRED)'; timerEl.style.color = '#EF4444'; }
-        if (badgeEl) { badgeEl.textContent = 'Time Limit Expired'; badgeEl.className = 'badge badge-danger'; }
-        if (noticeEl) { noticeEl.textContent = '⚠️ Your permitted stay has elapsed. Please proceed towards Exit Gate 3.'; noticeEl.style.color = '#FCA5A5'; }
+      const now = Date.now();
+      const remainingSec = Math.max(0, Math.floor((deadline - now) / 1000));
+
+      const h = Math.floor(remainingSec / 3600);
+      const m = Math.floor((remainingSec % 3600) / 60);
+      const s = remainingSec % 60;
+      const display = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+      if (timerEl) {
+        timerEl.textContent = display;
+        timerEl.style.color = remainingSec < 900 ? '#EF4444' : '#FFFFFF';
+      }
+
+      if (remainingSec === 0) {
+        if (timerEl) { timerEl.textContent = '00:00:00'; timerEl.style.color = '#EF4444'; }
+        if (badgeEl) { badgeEl.textContent = 'Event Ended'; badgeEl.className = 'badge badge-danger'; }
+        if (noticeEl) { noticeEl.innerHTML = '<strong style="color: #EF4444; font-size: 0.85rem;">Event ended, please exit</strong>'; }
         if (barEl) { barEl.style.width = '0%'; barEl.style.background = '#EF4444'; }
         clearInterval(countdownInterval);
         return;
       }
 
-      const totalSec = Math.floor(remainingMs / 1000);
-      const h = Math.floor(totalSec / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      const s = totalSec % 60;
-
-      if (timerEl) {
-        timerEl.textContent = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-        timerEl.style.color = remainingMs < 900000 ? '#F59E0B' : '#FFFFFF';
-      }
-
-      if (badgeEl) {
-        if (remainingMs < 900000) {
-          badgeEl.textContent = 'Under 15 Mins Left';
-          badgeEl.className = 'badge badge-warning';
-        } else {
-          badgeEl.textContent = 'Active Inside Venue';
-          badgeEl.className = 'badge badge-teal';
-        }
-      }
-
-      const pct = Math.max(0, Math.min(100, (remainingMs / totalMs) * 100));
+      const totalSpan = 4 * 3600;
+      const pct = Math.max(0, Math.min(100, (remainingSec / totalSpan) * 100));
       if (barEl) {
         barEl.style.width = `${pct}%`;
-        barEl.style.background = remainingMs < 900000 ? '#F59E0B' : 'var(--teal)';
+        barEl.style.background = remainingSec < 900 ? '#EF4444' : 'var(--teal)';
+      }
+      if (noticeEl) {
+        const dObj = new Date(deadline);
+        const exitStr = dObj.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+        noticeEl.textContent = `Event ends at ${exitStr} · Remaining: ${display}`;
       }
     }
 
@@ -850,26 +928,27 @@
 
   function downloadVisitorCardImage() {
     const pass = window._currentActivePass || { primary_name: 'Visitor', visitor_id: 'VG-VIS' };
+    const shortId = pass.visitor_id || pass.reg_code || 'VG-VIS';
     const canvas = document.createElement('canvas');
-    canvas.width = 600;
-    canvas.height = 360;
+    canvas.width = 680;
+    canvas.height = 380;
     const ctx = canvas.getContext('2d');
 
     // Card Background
-    const grad = ctx.createLinearGradient(0, 0, 600, 360);
+    const grad = ctx.createLinearGradient(0, 0, 680, 380);
     grad.addColorStop(0, '#0A1C35');
     grad.addColorStop(1, '#040D18');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 600, 360);
+    ctx.fillRect(0, 0, 680, 380);
 
     // Border
     ctx.strokeStyle = '#00FFC6';
     ctx.lineWidth = 4;
-    ctx.strokeRect(2, 2, 596, 356);
+    ctx.strokeRect(2, 2, 676, 376);
 
     // Top Stripe
     ctx.fillStyle = '#00FFC6';
-    ctx.fillRect(0, 0, 600, 8);
+    ctx.fillRect(0, 0, 680, 8);
 
     // Title
     ctx.fillStyle = '#00FFC6';
@@ -879,38 +958,51 @@
     // Visitor Name
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 24px sans-serif';
-    ctx.fillText(pass.primary_name, 30, 80);
+    ctx.fillText(pass.primary_name, 30, 82);
 
     // ID Badges
     ctx.fillStyle = '#94A8C5';
-    ctx.font = '14px monospace';
-    ctx.fillText(`ID: ${pass.visitor_id || pass.reg_code}  |  REF: ${pass.reg_code}`, 30, 115);
+    ctx.font = 'bold 13px monospace';
+    ctx.fillText(`PASS ID: ${shortId}   |   REF: ${pass.reg_code}`, 30, 118);
 
-    // Meta details
-    ctx.font = '13px sans-serif';
-    ctx.fillText(`Group Size: ${pass.group_count} Person(s)  ·  Age: ${pass.age} Yrs`, 30, 155);
-    ctx.fillText(`Assigned Exit: ${pass.assigned_gate || 'Exit Gate A'}`, 30, 185);
+    // Group & Gate
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillStyle = '#00FFC6';
+    ctx.fillText(`GROUP: ${pass.group_name || 'Group A'}   (${pass.group_count} Person${pass.group_count > 1 ? 's' : ''})`, 30, 160);
 
-    // Security Notice
-    ctx.fillStyle = '#5A7498';
-    ctx.font = '11px sans-serif';
-    ctx.fillText('HMAC-SHA256 Authenticated · Present at Gate 1 Turnstiles', 30, 320);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(`ASSIGNED EXIT: ${pass.assigned_gate || 'Exit Gate A'}`, 30, 195);
 
-    // Stamp QR onto card
-    const qrCanvas = document.getElementById('cardQrCanvas');
-    if (qrCanvas) {
-      ctx.drawImage(qrCanvas, 420, 50, 150, 150);
+    // QR Box on canvas (Black QR on solid white background)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(420, 40, 230, 230);
+
+    const qrImg = document.getElementById('cardQrImg');
+    const drawAndSave = (imgEl) => {
+      if (imgEl) {
+        try { ctx.drawImage(imgEl, 425, 45, 220, 220); } catch(e){}
+      }
       ctx.fillStyle = '#00FFC6';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('SCAN FOR ENTRY', 495, 220);
-    }
+      ctx.fillText('SCAN AT ENTRY / EXIT GATE', 535, 295);
+      ctx.textAlign = 'left';
 
-    // Trigger download
-    const link = document.createElement('a');
-    link.download = `Visitor_Pass_${pass.visitor_id || pass.reg_code}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+      const link = document.createElement('a');
+      link.download = `Pass_${shortId}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+
+    if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
+      drawAndSave(qrImg);
+    } else {
+      const tempImg = new Image();
+      tempImg.crossOrigin = 'anonymous';
+      tempImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shortId)}&ecc=M&margin=4&color=0-0-0&bgcolor=255-255-255`;
+      tempImg.onload = () => drawAndSave(tempImg);
+      tempImg.onerror = () => drawAndSave(null);
+    }
   }
 </script>
 {% endblock %}

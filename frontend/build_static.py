@@ -98,9 +98,8 @@ def build():
         host_url = "https://ritesh926306-rgb.github.io/crowd-management-v2/"
     env.globals["request"] = MockRequest()
 
-    # ─── QR helpers ───────────────────────────────────────────────────────────
-    QR_BASE     = "https://api.qrserver.com/v1/create-qr-code/?size=170x170&format=png&ecc=M"
-    VERIFY_BASE = "https://ritesh926306-rgb.github.io/crowd-management-v2/verify.html?code="
+    # ─── QR helpers (Requirement 2: Encodes ONLY short pass ID, >=220px, ecc=M, margin=4) ────────
+    QR_BASE = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&format=png&ecc=M&margin=4&color=0-0-0&bgcolor=255-255-255"
 
     # ─── Pages ────────────────────────────────────────────────────────────────
     pages = [
@@ -114,7 +113,7 @@ def build():
             "reg":              DEMO_REG,
             "gate_info":        GATES_CONFIG[0],
             "members":          DEMO_MEMBERS,
-            "qr_code":          f"{QR_BASE}&data={VERIFY_BASE}DEMO-SAMPLE-8899",
+            "qr_code":          f"{QR_BASE}&data=VG-VIS-88990",
             "verification_url": "verify.html?code=DEMO-SAMPLE-8899",
         }),
         ("admin.html", "admin.html", {

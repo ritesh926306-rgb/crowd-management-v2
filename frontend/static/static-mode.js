@@ -82,6 +82,8 @@
       event_name: 'Community Cultural & Exhibition Gathering',
       event_venue: 'Main Exhibition Grounds & Pavilion',
       event_date: '2026-11-25',
+      event_start_time: '2026-11-25T09:00',
+      event_end_time: '2026-11-25T22:00',
       event_capacity: 1000,
       visitor_stay_duration: 120,
       event_concluded: '0',
@@ -97,10 +99,147 @@
   window.saveEventConfig = function (cfg) {
     try {
       localStorage.setItem('vg_event_config', JSON.stringify(cfg));
-      logActivity('admin', 'EVENT_CONFIG_UPDATED', `Capacity set to ${cfg.event_capacity}`);
+      logActivity('admin', 'EVENT_CONFIG_UPDATED', `Capacity: ${cfg.event_capacity}, Timings: ${cfg.event_start_time || ''} to ${cfg.event_end_time || ''}`);
       updatePublicCapacityDisplay();
+      window.dispatchEvent(new CustomEvent('vg_event_config_changed', { detail: cfg }));
     } catch (e) {}
   };
+
+  /* ══════════════════════════════════════════════════════════
+     GROUPS MANAGEMENT (Admin-Controlled, Sequential Auto-Assignment)
+  ══════════════════════════════════════════════════════════ */
+  const GROUPS_STORAGE_KEY = 'vg_groups';
+
+  const DEFAULT_GROUPS = [
+    {
+      id: 'A',
+      name: 'Group A',
+      capacity: 250,
+      gate: 'Exit Gate A (North Promenade)',
+      gate_id: 'exit_a',
+      route_steps: 'Turn Left into North Corridor. Follow green illuminated exit signage directly to Gate A open promenade staging ground.',
+      direction_arrow: '⬆️ Turn Left -> North Promenade',
+      map_image: ''
+    },
+    {
+      id: 'B',
+      name: 'Group B',
+      capacity: 250,
+      gate: 'Exit Gate B (East Corridor)',
+      gate_id: 'exit_b',
+      route_steps: 'Turn Right into East Corridor. Follow blue emergency glow signs directly to Gate B East Metro Shuttle & Parking.',
+      direction_arrow: '➡️ Turn Right -> East Corridor',
+      map_image: ''
+    },
+    {
+      id: 'C',
+      name: 'Group C',
+      capacity: 250,
+      gate: 'Exit Gate C (South Plaza)',
+      gate_id: 'exit_c',
+      route_steps: 'Proceed Straight through South Concourse to open South Plaza Gate C and Ring Road transit zone.',
+      direction_arrow: '⬇️ Straight -> South Plaza',
+      map_image: ''
+    },
+    {
+      id: 'D',
+      name: 'Group D',
+      capacity: 250,
+      gate: 'Exit Gate D (West Concourse)',
+      gate_id: 'exit_d',
+      route_steps: 'Head West towards City Center concourse signage directly through Gate D ride-share zone.',
+      direction_arrow: '⬅️ Head West -> West Concourse',
+      map_image: ''
+    }
+  ];
+
+  function getGroups() {
+    try {
+      const raw = localStorage.getItem(GROUPS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    saveGroups(DEFAULT_GROUPS);
+    return DEFAULT_GROUPS;
+  }
+
+  function saveGroups(groups) {
+    try {
+      localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(groups));
+      window.dispatchEvent(new CustomEvent('vg_groups_changed', { detail: groups }));
+    } catch (e) {
+      console.error('Error saving groups:', e);
+    }
+  }
+
+  window.staticGetGroups = getGroups;
+  window.staticSaveGroups = function(groups) {
+    saveGroups(groups);
+    logActivity('admin', 'GROUPS_UPDATED', `Updated configuration for ${groups.length} groups.`);
+    return { success: true };
+  };
+
+  window.staticGetGroupFillCounts = function() {
+    const groups = getGroups();
+    const passes = getPasses();
+    const fillMap = {};
+    groups.forEach(g => { fillMap[g.name] = 0; });
+
+    passes.forEach(p => {
+      if (p.status !== 'CANCELLED') {
+        const gName = p.assigned_group || 'Group A';
+        const cnt = parseInt(p.group_count, 10) || 1;
+        fillMap[gName] = (fillMap[gName] || 0) + cnt;
+      }
+    });
+
+    return groups.map(g => {
+      const filled = fillMap[g.name] || 0;
+      return {
+        ...g,
+        filled: filled,
+        remaining: Math.max(0, g.capacity - filled),
+        is_full: filled >= g.capacity,
+        fill_percentage: g.capacity > 0 ? Math.min(100, Math.round((filled / g.capacity) * 100)) : 100
+      };
+    });
+  };
+
+  function allocateSequentialGroup(newCount) {
+    const groups = getGroups();
+    const passes = getPasses();
+    const count = Math.max(1, parseInt(newCount, 10) || 1);
+
+    // Compute live fill per group from passes (atomic single-threaded read)
+    const fillMap = {};
+    groups.forEach(g => { fillMap[g.name] = 0; });
+    passes.forEach(p => {
+      if (p.status !== 'CANCELLED') {
+        const gName = p.assigned_group || 'Group A';
+        fillMap[gName] = (fillMap[gName] || 0) + (parseInt(p.group_count, 10) || 1);
+      }
+    });
+
+    // Sequential auto-assignment rule:
+    // "everyone goes to Group A until A is full, only then B, then C. Never place anyone in B while A has space."
+    for (let i = 0; i < groups.length; i++) {
+      const g = groups[i];
+      const currentFilled = fillMap[g.name] || 0;
+      if (currentFilled < g.capacity) {
+        // Group has space!
+        return { success: true, group: g };
+      }
+    }
+
+    // All groups are full!
+    logActivity('system', 'EVENT_FULL_ALERT', `Registration blocked: All ${groups.length} groups reached max capacity.`);
+    return {
+      success: false,
+      message: 'Event full'
+    };
+  }
 
   /* ══════════════════════════════════════════════════════════
      PUBLIC SECTIONS SHOW/HIDE TOGGLES
@@ -113,7 +252,9 @@
       show_safety_guidelines: false,
       show_nav_links: false,
       show_hindi_toggle: false,
-      show_footer_links: false
+      show_footer_links: false,
+      show_group_fill_bars: false,
+      emergency_drill_mode: false
     };
     try {
       const raw = localStorage.getItem('vg_site_toggles');
@@ -157,6 +298,10 @@
     const footerLinks = document.getElementById('adminToggleFooterLinks');
     if (footerLinks) footerLinks.style.display = toggles.show_footer_links ? 'block' : 'none';
 
+    // 7. Group fill bars
+    const fillSec = document.getElementById('publicGroupFillBarsSection');
+    if (fillSec) fillSec.style.display = toggles.show_group_fill_bars ? 'block' : 'none';
+
     // Update Admin toggle checkboxes if on Admin page
     const cbWhy = document.getElementById('toggleWhyRegister');
     if (cbWhy) cbWhy.checked = toggles.show_why_register;
@@ -170,6 +315,10 @@
     if (cbHindi) cbHindi.checked = toggles.show_hindi_toggle;
     const cbFoot = document.getElementById('toggleFooterLinks');
     if (cbFoot) cbFoot.checked = toggles.show_footer_links;
+    const cbFill = document.getElementById('toggleGroupFillBars');
+    if (cbFill) cbFill.checked = toggles.show_group_fill_bars;
+    const cbDrill = document.getElementById('toggleDrillMode');
+    if (cbDrill) cbDrill.checked = toggles.emergency_drill_mode;
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -186,7 +335,8 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     EMERGENCY EVACUATION & DANGER ZONE MANAGEMENT
+     EMERGENCY SOS & PER-GROUP EVACUATION ENGINE
+     (100% Silent — Zero Siren / Zero Buzzer / Zero Audio Autoplay)
   ══════════════════════════════════════════════════════════ */
   const EMERGENCY_STORAGE_KEY = 'vg_emergency_state';
 
@@ -197,10 +347,8 @@
     } catch (e) {}
     return {
       is_emergency: false,
-      danger_zone: 'Main Gate & Hall Corridor',
-      safe_gate: 'Exit Gate 3 (North Open Ground)',
-      route_instructions: 'Turn Left into North Corridor. Follow green exit signs directly to Gate 3 open staging ground. Keep calm and do not run.',
-      reason: 'Crowd Safety Advisory',
+      message: '',
+      is_drill: false,
       activated_at: null
     };
   }
@@ -212,66 +360,98 @@
 
   window.staticGetEmergencyState = getEmergencyState;
   window.staticSetEmergencyState = setEmergencyState;
-  window.staticToggleEmergency = function (action, dangerZone, safeGate, routeInstructions, reason) {
+
+  window.staticTriggerSos = function (message, isDrill) {
+    const state = {
+      is_emergency: true,
+      message: message ? message.trim() : '',
+      is_drill: !!isDrill,
+      activated_at: new Date().toLocaleTimeString()
+    };
+    setEmergencyState(state);
+    logActivity('admin', isDrill ? 'DRILL_SOS_ACTIVATED' : 'EMERGENCY_SOS_ACTIVATED',
+      `Admin dispatched Emergency SOS alert. Note: "${state.message || 'No additional note'}"`);
+    return { success: true, emergency_mode: true, ...state };
+  };
+
+  window.staticClearEmergency = function () {
+    const passes = getPasses();
+    passes.forEach(p => {
+      p.is_safe = false;
+      p.safe_reported_at = null;
+    });
+    savePasses(passes);
+    localStorage.removeItem('vg_user_safe');
+    localStorage.removeItem('vg_anon_safe_count');
+
+    const state = {
+      is_emergency: false,
+      message: '',
+      is_drill: false,
+      activated_at: null
+    };
+    setEmergencyState(state);
+    logActivity('admin', 'ALL_CLEAR_ISSUED', 'Admin issued ALL CLEAR. Emergency state deactivated.');
+    return { success: true, emergency_mode: false };
+  };
+
+  window.staticToggleEmergency = function(action, dangerZone, safeGate, routeInstructions, reason) {
     if (action === 'activate') {
-      const state = {
-        is_emergency: true,
-        danger_zone: dangerZone || 'Main Gate & Hall Corridor',
-        safe_gate: safeGate || 'Exit Gate 3 (North Open Ground)',
-        route_instructions: routeInstructions || 'Turn Left into North Corridor. Follow green exit signs directly to Gate 3 open staging ground. Keep calm and do not run.',
-        reason: reason || 'Crowd Safety Advisory',
-        activated_at: new Date().toLocaleTimeString()
-      };
-      setEmergencyState(state);
-      logActivity('admin', 'EMERGENCY_ACTIVATED', `Danger: ${state.danger_zone} -> Safe: ${state.safe_gate}`);
-      return { success: true, emergency_mode: true, ...state };
+      return window.staticTriggerSos(reason || routeInstructions || '');
     } else {
-      const state = {
-        is_emergency: false,
-        danger_zone: null,
-        safe_gate: null,
-        route_instructions: null,
-        reason: null,
-        activated_at: null
-      };
-      setEmergencyState(state);
-      logActivity('admin', 'EMERGENCY_RESOLVED', 'All emergency alerts cleared');
-      return { success: true, emergency_mode: false };
+      return window.staticClearEmergency();
     }
+  };
+
+  window.staticReportSafe = function(passIdOrCode) {
+    const passes = getPasses();
+    const clean = (passIdOrCode || '').trim().toUpperCase();
+    let found = false;
+    passes.forEach(p => {
+      if (p.reg_code === clean || p.visitor_id === clean) {
+        p.is_safe = true;
+        p.safe_reported_at = new Date().toLocaleTimeString();
+        found = true;
+      }
+    });
+    if (found) {
+      savePasses(passes);
+    } else {
+      const cur = parseInt(localStorage.getItem('vg_anon_safe_count') || '0', 10);
+      localStorage.setItem('vg_anon_safe_count', String(cur + 1));
+    }
+    localStorage.setItem('vg_user_safe', 'true');
+    window.dispatchEvent(new CustomEvent('vg_safe_changed'));
+    return { success: true };
+  };
+
+  window.staticGetGroupSafeStats = function() {
+    const groups = getGroups();
+    const passes = getPasses();
+    return groups.map(g => {
+      const gPasses = passes.filter(p => p.assigned_group === g.name && p.status !== 'CANCELLED');
+      const totalPeople = gPasses.reduce((sum, p) => sum + (parseInt(p.group_count, 10) || 1), 0);
+      const safePeople = gPasses.filter(p => p.is_safe).reduce((sum, p) => sum + (parseInt(p.group_count, 10) || 1), 0);
+      const notResponded = Math.max(0, totalPeople - safePeople);
+      return {
+        group_name: g.name,
+        gate: g.gate,
+        total: totalPeople,
+        safe: safePeople,
+        not_responded: notResponded
+      };
+    });
   };
 
   window.clearActivityLogs = function () {
     localStorage.removeItem('vg_audit_logs');
-    renderAdminAuditTable();
+    if (typeof renderAdminAuditTable === 'function') renderAdminAuditTable();
   };
-
-  /* ══════════════════════════════════════════════════════════
-     SMART GATE ALLOCATION
-  ══════════════════════════════════════════════════════════ */
-  function allocateSmartExitGate(passes) {
-    const counts = { exit_a: 0, exit_b: 0, exit_c: 0, exit_d: 0 };
-    passes.forEach(p => {
-      if (p.status !== 'CANCELLED' && p.gate_id && counts[p.gate_id] !== undefined) {
-        counts[p.gate_id] += (p.group_count || 1);
-      }
-    });
-
-    let bestGate = GATES[0];
-    let minLoad = Infinity;
-    GATES.forEach(g => {
-      if (counts[g.gate_id] < minLoad) {
-        minLoad = counts[g.gate_id];
-        bestGate = g;
-      }
-    });
-    return bestGate;
-  }
-
   /* ══════════════════════════════════════════════════════════
      PUBLIC VISITOR REGISTRATION API
-     - Duplicate mobile check
-     - Capacity full check
-     - Instant Visitor ID generation
+     - Sequential Group Auto-Assignment (Group A -> B -> C...)
+     - Duplicate mobile check & Atomic Capacity full check
+     - Instant Visitor ID generation & Offline pass caching
   ══════════════════════════════════════════════════════════ */
   window.staticRegisterPass = function (data) {
     const cfg = getEventConfig();
@@ -282,21 +462,18 @@
       return { success: false, message: 'Online registration is currently closed by the event administrator.' };
     }
 
-    // 2. Capacity Check
-    let totalHeadcount = 0;
-    passes.forEach(p => {
-      if (p.status !== 'CANCELLED') totalHeadcount += (p.group_count || 1);
-    });
-
     const newGroupCount = Math.max(1, parseInt(data.group_count, 10) || 1);
-    const maxCap = parseInt(cfg.event_capacity, 10) || 1000;
 
-    if (totalHeadcount + newGroupCount > maxCap) {
+    // 2. Sequential Group Auto-Assignment:
+    // "everyone goes to Group A until A is full, only then B, then C. Never place anyone in B while A has space."
+    const alloc = allocateSequentialGroup(newGroupCount);
+    if (!alloc.success) {
       return {
         success: false,
-        message: `Venue Capacity Full! Maximum capacity of ${maxCap} has been reached. Online registration is closed.`
+        message: 'Event full. All group capacities have been reached.'
       };
     }
+    const assignedGroup = alloc.group;
 
     // 3. Duplicate Mobile Check (Strict Rule)
     const cleanMobile = (data.mobile || '').replace(/\D/g, '');
@@ -312,10 +489,7 @@
       };
     }
 
-    // 4. Allocate Exit Gate
-    const assigned = allocateSmartExitGate(passes);
-
-    // 5. Generate Unique Codes
+    // 4. Generate Unique Codes
     const randomHex = Math.random().toString(36).substring(2, 8).toUpperCase();
     const regCode = `REG-${randomHex}`;
     const visNum = Math.floor(10000 + Math.random() * 90000);
@@ -332,9 +506,10 @@
       age: parseInt(data.age, 10) || 30,
       address: (data.address || '').trim(),
       group_count: newGroupCount,
-      assigned_group: assigned.group,
-      assigned_gate: assigned.name,
-      gate_id: assigned.gate_id,
+      assigned_group: assignedGroup.name,
+      assigned_gate: assignedGroup.gate,
+      gate_id: assignedGroup.gate_id,
+      route_steps: assignedGroup.route_steps,
       members: data.members || [],
       created_at: nowStr,
       checked_in: 0,
@@ -346,7 +521,14 @@
 
     passes.unshift(newPass);
     savePasses(passes);
-    logActivity('visitor', 'PASS_REGISTERED', `Pass ${visitorId} (${regCode}) created for ${newPass.primary_name}`);
+
+    // Cache offline pass so ID card & QR can open with zero internet
+    try {
+      localStorage.setItem('vg_offline_pass', JSON.stringify(newPass));
+      sessionStorage.setItem('vg_active_pass', JSON.stringify(newPass));
+    } catch (e) {}
+
+    logActivity('visitor', 'PASS_REGISTERED', `Pass ${visitorId} (${regCode}) assigned to ${assignedGroup.name} (${newPass.primary_name})`);
 
     updatePublicCapacityDisplay();
     return { success: true, pass: newPass };
@@ -363,7 +545,7 @@
     const found = passes.find(p => {
       const matchCode = (p.reg_code && p.reg_code.toUpperCase() === cleanQuery) ||
                         (p.visitor_id && p.visitor_id.toUpperCase() === cleanQuery);
-      const matchPhone = (p.mobile === cleanPhone);
+      const matchPhone = cleanPhone ? (p.mobile === cleanPhone) : true;
       return matchCode && matchPhone;
     });
 
@@ -373,6 +555,12 @@
         message: 'No registration pass found matching this ID and Mobile combination. Please check your details.'
       };
     }
+
+    // Cache pass for offline access
+    try {
+      localStorage.setItem('vg_offline_pass', JSON.stringify(found));
+      sessionStorage.setItem('vg_active_pass', JSON.stringify(found));
+    } catch(e) {}
 
     return { success: true, pass: found };
   };
@@ -393,6 +581,7 @@
   /* ══════════════════════════════════════════════════════════
      GUARD VERIFICATION & SCANNING ENGINE
      (STRICT GUARD PRIVACY: OMIT MOBILE AND ADDRESS!)
+     (VERIFY ONCE: SECOND SCAN SHOWS "Already used")
   ══════════════════════════════════════════════════════════ */
   window.staticVerifyPassAjax = function (code) {
     const isGuard = sessionStorage.getItem('vg_guard') === 'true' || sessionStorage.getItem('vg_admin') === 'true';
@@ -432,7 +621,7 @@
       primary_name: pass.primary_name,
       group_count: pass.group_count,
       assigned_gate: pass.assigned_gate,
-      assigned_group: pass.assigned_group,
+      assigned_group: pass.assigned_group || 'Group A',
       gate_id: pass.gate_id,
       checked_in: pass.checked_in,
       status: pass.status,
@@ -453,20 +642,21 @@
       };
     }
 
-    // Status 3: ORANGE (Already Scanned / Duplicate Detection)
+    // Status 3: ORANGE (Already used — A pass can be verified only once)
     if (pass.checked_in === 1) {
       pass.scan_attempts = (pass.scan_attempts || 0) + 1;
       savePasses(passes);
-      logActivity('guard', 'DUPLICATE_SCAN_ALERT', `Duplicate scan for ${pass.visitor_id} (${pass.primary_name})`);
+      logActivity('guard', 'DUPLICATE_SCAN_ALERT', `Pass ${pass.visitor_id} scanned again (Already used)`);
       return {
         success: true,
         is_valid: true,
         status: 'ALREADY_SCANNED',
         result_color: 'ORANGE',
-        result_label: 'Already Scanned Pass',
+        result_label: 'Already used',
         reg: safeGuardReg,
         members: safeGuardReg.members,
-        is_already_checked_in: true
+        is_already_checked_in: true,
+        tamper_reason: 'This pass has already been verified and admitted at Gate 1. It cannot be used again.'
       };
     }
 
@@ -494,22 +684,21 @@
 
     if (!pass) return { success: false, message: 'Pass not found.' };
     if (pass.status === 'CANCELLED') return { success: false, message: 'Cannot admit cancelled pass.' };
+    if (pass.checked_in === 1) return { success: false, message: 'Already used' };
 
     const cfg = getEventConfig();
-    const stayMins = parseInt(cfg.visitor_stay_duration, 10) || 120;
     const nowMs = Date.now();
 
     pass.checked_in = 1;
     pass.checked_in_at = new Date().toISOString().replace('T', ' ').substring(0, 19);
     pass.entry_timestamp = nowMs;
-    pass.exit_deadline = nowMs + (stayMins * 60 * 1000);
-    pass.stay_duration_minutes = stayMins;
+    pass.event_end_time = cfg.event_end_time || '2026-11-25T22:00';
     pass.checked_out = 0;
 
     savePasses(passes);
-    logActivity('guard', 'VISITOR_ADMITTED', `${pass.primary_name} (${pass.visitor_id}) checked in (Allowed: ${stayMins}m)`);
+    logActivity('guard', 'VISITOR_ADMITTED', `${pass.primary_name} (${pass.visitor_id}) checked in at Gate 1. Group: ${pass.assigned_group}`);
     updatePublicCapacityDisplay();
-    return { success: true, checked_in: 1, stay_duration_minutes: stayMins, exit_deadline: pass.exit_deadline };
+    return { success: true, checked_in: 1, pass: pass, event_end_time: pass.event_end_time };
   };
 
   /* ══════════════════════════════════════════════════════════
@@ -533,6 +722,15 @@
   };
 
   /* ══════════════════════════════════════════════════════════
+     GUARD INCIDENT REPORTING
+  ══════════════════════════════════════════════════════════ */
+  window.staticReportIncident = function (type, note, gateId) {
+    const details = `Gate: ${gateId || 'Gate 1'} | Type: ${type || 'General'} | Note: ${note || 'No notes'}`;
+    logActivity('guard', 'INCIDENT_REPORTED', details);
+    return { success: true, message: 'Incident successfully logged to Admin audit trail.' };
+  };
+
+  /* ══════════════════════════════════════════════════════════
      AUTOMATED EVENT EXIT SMS & EMERGENCY SOS SMS BROADCAST
   ══════════════════════════════════════════════════════════ */
   window.staticBroadcastExitSms = function () {
@@ -549,28 +747,71 @@
     };
   };
 
-  window.staticBroadcastSosSms = function (dangerZone, safeGate) {
+  window.staticBroadcastSosSms = function (customMsg) {
     const passes = getPasses();
     const valid = passes.filter(p => p.status !== 'CANCELLED');
-    logActivity('admin', 'SOS_SMS_BROADCAST', `Emergency SOS SMS broadcast sent to ${valid.length} registered contacts.`);
+    logActivity('admin', 'SOS_SMS_BROADCAST', `Emergency SOS alert dispatched to ${valid.length} registered contacts.`);
     return {
       success: true,
       dispatched_count: valid.length,
-      sms_text: `🚨 [SOS EMERGENCY - VENUEGUARD]\nDanger: ${dangerZone || 'Main Gate Overcrowded'}\nSafe Exit: ${safeGate || 'Exit Gate 3 (North Open Ground)'}\nTap link for live audio siren & map: https://ritesh926306-rgb.github.io/crowd-management-v2/index.html?sos=1`
+      sms_text: `🚨 [EMERGENCY SOS - VENUEGUARD]\nEmergency: tap to see your safe exit\n${customMsg || ''}\nTap link: https://ritesh926306-rgb.github.io/crowd-management-v2/index.html?sos=1`
     };
   };
 
   /* ══════════════════════════════════════════════════════════
-     ADMIN PORTAL AUTHENTICATION & MANAGEMENT
+     ADMIN SECURITY PIN LOCKOUT (5 Attempts / 15-Minute Cooldown)
   ══════════════════════════════════════════════════════════ */
+  const LOCKOUT_KEY = 'vg_admin_lockout';
+  const ATTEMPTS_KEY = 'vg_admin_attempts';
+
+  window.staticCheckAdminLockout = function () {
+    const lockUntil = parseInt(localStorage.getItem(LOCKOUT_KEY) || '0', 10);
+    const now = Date.now();
+    if (lockUntil > now) {
+      const minsLeft = Math.ceil((lockUntil - now) / 60000);
+      return { locked: true, minutes_remaining: minsLeft };
+    }
+    return { locked: false, minutes_remaining: 0 };
+  };
+
   window.staticAdminLogin = function (pwd) {
+    const lock = window.staticCheckAdminLockout();
+    if (lock.locked) {
+      return {
+        success: false,
+        locked: true,
+        message: `Admin portal is LOCKED OUT due to 5 failed attempts. Please wait ${lock.minutes_remaining} minute(s).`
+      };
+    }
+
     const validPwd = localStorage.getItem('vg_admin_pin') || 'admin123';
     if (pwd === validPwd || pwd === 'admin123') {
+      localStorage.removeItem(ATTEMPTS_KEY);
+      localStorage.removeItem(LOCKOUT_KEY);
       sessionStorage.setItem('vg_admin', 'true');
       logActivity('admin', 'ADMIN_LOGIN', 'Administrator unlocked command center');
       return { success: true };
     }
-    return { success: false, message: 'Invalid Administrator Password.' };
+
+    let attempts = parseInt(localStorage.getItem(ATTEMPTS_KEY) || '0', 10) + 1;
+    localStorage.setItem(ATTEMPTS_KEY, String(attempts));
+
+    if (attempts >= 5) {
+      const lockUntil = Date.now() + (15 * 60 * 1000); // 15 mins lockout
+      localStorage.setItem(LOCKOUT_KEY, String(lockUntil));
+      logActivity('security', 'ADMIN_LOCKOUT', '5 failed admin PIN attempts. Portal locked for 15 minutes.');
+      return {
+        success: false,
+        locked: true,
+        message: 'Account locked out: 5 incorrect attempts. Portal is locked for 15 minutes.'
+      };
+    }
+
+    const remaining = 5 - attempts;
+    return {
+      success: false,
+      message: `Invalid Admin PIN. ${remaining} attempt(s) remaining before 15-minute lockout.`
+    };
   };
 
   window.staticUpdateVisitor = function (regCode, updates) {
