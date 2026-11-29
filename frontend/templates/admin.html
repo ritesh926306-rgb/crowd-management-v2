@@ -112,7 +112,10 @@
       👁️ Public Section Toggles
     </button>
     <button type="button" class="nav-tab" onclick="switchAdminTab('tabEvent')" id="tabBtn_tabEvent">
-      📅 Event &amp; Capacity
+      📅 Event &amp; Timing
+    </button>
+    <button type="button" class="nav-tab" onclick="switchAdminTab('tabGroups')" id="tabBtn_tabGroups">
+      🏢 Groups &amp; Routing
     </button>
     <button type="button" class="nav-tab" onclick="switchAdminTab('tabGuards')" id="tabBtn_tabGuards">
       🛡️ Guard Security PIN
@@ -279,6 +282,28 @@
               style="width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer;">
           </label>
 
+          <!-- Toggle 7: Live Total Headcount & Per-Group Fill Bars (Off by default) -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,198,0.03); border: 1px solid rgba(0,255,198,0.2); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: var(--teal); font-size: 0.9rem; display: block;">📊 Live Headcount &amp; Group Fill Progress Bars</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Display real-time filled/capacity progress bars for Groups A, B, C... on monitoring screens.</span>
+            </div>
+            <input type="checkbox" id="toggleGroupFillBars"
+              style="width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer;">
+          </label>
+
+          <!-- Toggle 8: Emergency Drill / Test Mode (Off by default) -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(245,158,11,0.03); border: 1px solid rgba(245,158,11,0.25); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: var(--amber); font-size: 0.9rem; display: block;">🧪 Emergency Drill / Test Mode</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Clearly labelled mock drill mode. Does not dispatch real emergency alert to visitors.</span>
+            </div>
+            <input type="checkbox" id="toggleDrillMode"
+              style="width: 20px; height: 20px; accent-color: var(--amber); cursor: pointer;">
+          </label>
+
         </div>
 
         <button type="submit" class="btn btn-primary" style="font-weight: 700;">
@@ -320,6 +345,25 @@
           </div>
         </div>
 
+        <!-- Event Start & End Date/Time (Controls visitor countdown) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; background: rgba(0,255,198,0.04); border: 1px solid rgba(0,255,198,0.2); border-radius: 8px; padding: 0.85rem;">
+          <div class="form-group" style="margin: 0;">
+            <label for="cfgEventStartTime" class="form-label" style="font-weight: 700; color: var(--teal); font-size: 0.82rem;">
+              ⏱️ Event Start Date &amp; Time
+            </label>
+            <input type="datetime-local" id="cfgEventStartTime" class="form-control" value="2026-11-25T09:00">
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label for="cfgEventEndTime" class="form-label" style="font-weight: 700; color: #F59E0B; font-size: 0.82rem;">
+              ⏳ Event End Date &amp; Time (Countdown Target)
+            </label>
+            <input type="datetime-local" id="cfgEventEndTime" class="form-control" value="2026-11-25T22:00">
+            <span style="font-size: 0.7rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">
+              Countdown on visitor passes counts down to this exact timestamp.
+            </span>
+          </div>
+        </div>
+
         <div
           style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
           <div class="form-group" style="margin: 0;">
@@ -344,10 +388,82 @@
           </div>
         </div>
 
+        <!-- Allowed Visitor Stay Duration Config -->
+        <div class="form-group" style="margin-bottom: 1.5rem; background: rgba(0, 255, 198, 0.05); border: 1.5px solid rgba(0, 255, 198, 0.25); border-radius: 8px; padding: 1rem;">
+          <label for="cfgVisitorStayDuration" class="form-label" style="font-weight: 700; color: var(--teal); font-size: 0.86rem; margin-bottom: 0.35rem; display: block;">
+            ⏱️ Allowed Visitor Stay Duration (Minutes)
+          </label>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <input type="number" id="cfgVisitorStayDuration" class="form-control" min="15" max="1440" value="120" style="max-width: 160px; font-size: 1rem; font-weight: 800;">
+            <span style="font-size: 0.82rem; color: #fff; font-weight: 600;">Minutes</span>
+          </div>
+          <span style="font-size: 0.74rem; color: var(--text-muted); display: block; margin-top: 0.4rem;">
+            Admin sets the duration of the reverse countdown clock. Clock automatically begins on the visitor's pass once admitted by a Guard.
+          </span>
+        </div>
+
         <button type="submit" class="btn btn-primary" style="font-weight: 700;">
           <span>💾</span> Update Event Parameters
         </button>
       </form>
+
+      <!-- 🏁 Event Conclusion & Mass Exit Broadcast Card -->
+      <div style="margin-top: 2rem; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+        <h4 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0 0 0.35rem; display: flex; align-items: center; gap: 0.45rem;">
+          <span>🏁</span> Event Conclusion &amp; Automated Exit SMS Broadcast
+        </h4>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+          When event concludes, trigger an automated polite departure SMS to all currently inside visitors directing them to safe exit gates.
+        </p>
+
+        <div style="background: rgba(0,0,0,0.3); border: 1px dashed var(--glass-border); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1rem; font-size: 0.82rem; color: #E5E7EB;">
+          <strong style="color: var(--teal); display: block; margin-bottom: 0.25rem;">📱 Exit SMS Preview:</strong>
+          <em>"Namaskar, venue event timings have concluded. Please proceed calmly to your assigned exit gates (Gate 3 &amp; Gate 2). Keep belongings safe, avoid rush. Helpline: 112."</em>
+        </div>
+
+        <button type="button" onclick="handleBroadcastExitSms()" class="btn btn-navy" style="font-size: 0.85rem; padding: 0.6rem 1.25rem; font-weight: 700;">
+          <span>📢</span> Conclude Event &amp; Broadcast Exit SMS to Inside Visitors
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ TAB: GROUPS & ROUTING MANAGEMENT ══════════════════ -->
+  <div id="tabGroups" class="admin-tab-pane" style="display: none;">
+    <div class="card" style="padding: 1.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+        <div>
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0 0 0.25rem;">
+            🏢 Crowd Groups, Capacity &amp; Exit Corridors
+          </h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+            Sequential Auto-Assignment: Everyone fills Group A first, then B, then C. Atomic capacity prevents overfill.
+          </p>
+        </div>
+        <button type="button" onclick="openAddGroupModal()" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.45rem 0.95rem;">
+          <span>➕</span> Add New Group
+        </button>
+      </div>
+
+      <!-- Groups Fill Stats Table -->
+      <div style="overflow-x: auto;">
+        <table class="table" style="width: 100%; font-size: 0.84rem;">
+          <thead>
+            <tr style="background: rgba(0,0,0,0.3); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
+              <th style="padding: 0.75rem 1rem;">Group</th>
+              <th style="padding: 0.75rem 1rem;">Capacity</th>
+              <th style="padding: 0.75rem 1rem;">Live Fill Count</th>
+              <th style="padding: 0.75rem 1rem; width: 180px;">Fill Progress</th>
+              <th style="padding: 0.75rem 1rem;">Assigned Exit Gate</th>
+              <th style="padding: 0.75rem 1rem;">Route Steps</th>
+              <th style="padding: 0.75rem 1rem; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="groupsTableBody">
+            <!-- Populated dynamically by renderAdminGroups() -->
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -411,17 +527,17 @@
     </div>
   </div>
 
-  <!-- ══════════════════ TAB 6: 🚨 CROWD EVACUATION & SOS CONTROL ══════════════════ -->
+  <!-- ══════════════════ TAB 6: 🚨 EMERGENCY SOS CONTROL (SILENT) ══════════════════ -->
   <div id="tabEmergency" class="admin-tab-pane" style="display: none;">
-    <div class="card" style="max-width: 760px; padding: 1.75rem; border: 2px solid #EF4444; box-shadow: 0 0 35px rgba(239,68,68,0.2);">
+    <div class="card" style="max-width: 820px; padding: 1.75rem; border: 2px solid #EF4444; box-shadow: 0 0 35px rgba(239,68,68,0.2);">
       
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
         <div>
           <h3 style="font-size: 1.35rem; font-weight: 900; color: #fff; margin: 0 0 0.25rem; display: flex; align-items: center; gap: 0.5rem;">
-            <span>🚨</span> Crowd Evacuation &amp; Danger Zone SOS Control
+            <span>🚨</span> Emergency SOS Command (Silent / Zero Sound)
           </h3>
           <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
-            Broadcast instant evacuation instructions, safe exit routes, and sound alarms to every visitor's mobile screen.
+            Broadcast silent emergency alert to registered visitors. Visitors tap alert to open route instructions tailored to their group.
           </p>
         </div>
         <div id="adminEmergencyBadge" style="padding: 0.4rem 0.85rem; border-radius: 20px; font-size: 0.8rem; font-weight: 800; background: rgba(16,185,129,0.15); color: #10B981; border: 1.5px solid #10B981;">
@@ -429,89 +545,89 @@
         </div>
       </div>
 
-      <!-- Live Broadcast Preview Box -->
-      <div id="adminLiveEmergencyPreview" style="display: none; background: rgba(220, 38, 38, 0.15); border: 1.5px solid #EF4444; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-        <div style="font-size: 0.78rem; text-transform: uppercase; color: #FCA5A5; font-weight: 800; margin-bottom: 0.35rem;">
-          ACTIVE EVACUATION IN PROGRESS:
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; font-size: 0.85rem;">
-          <div><strong style="color: #F87171;">Danger Area:</strong> <span id="adminPrevDanger">-</span></div>
-          <div><strong style="color: #34D399;">Safe Exit:</strong> <span id="adminPrevSafe">-</span></div>
-        </div>
-        <div style="margin-top: 0.5rem; font-size: 0.82rem; color: #E5E7EB;">
-          <strong>Route Given:</strong> <span id="adminPrevRoute">-</span>
-        </div>
+      <!-- Optional Short Message Input -->
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label for="emOptionalMessage" class="form-label" style="font-size: 0.84rem; font-weight: 700; color: #FCA5A5;">
+          📢 Optional Emergency Short Message:
+        </label>
+        <input type="text" id="emOptionalMessage" class="form-control" placeholder="e.g. Overcrowding at Gate 1. Follow assigned exit corridor instructions calmly." value="Emergency: tap to see your safe exit">
+        <span style="font-size: 0.72rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">
+          Sent to all visitors via silent in-app toast / banner.
+        </span>
       </div>
 
-      <!-- Evacuation Setup Form -->
-      <form id="emergencyEvacForm" onsubmit="return handleActivateEmergency(event)">
-        
-        <!-- 1. Danger Zone Selection -->
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" style="font-size: 0.85rem; font-weight: 700; color: #FCA5A5;">
-            ⚠️ Khatra / Danger Zone (Overcrowded Area)
-          </label>
-          <select id="emDangerZoneSelect" class="form-control" onchange="syncDangerZoneCustom(this.value)" style="margin-bottom: 0.5rem;">
-            <option value="Main Gate & Entrance Corridor (Gate 1)">Main Gate &amp; Entrance Corridor (Gate 1) - Overcrowded</option>
-            <option value="Sanctum Sanctorum & Main Central Hall">Sanctum Sanctorum &amp; Main Central Hall</option>
-            <option value="East Lawn & Food Court Promenade">East Lawn &amp; Food Court Promenade</option>
-            <option value="North Corridor & Hall B">North Corridor &amp; Hall B</option>
-            <option value="CUSTOM">-- Enter Custom Danger Area --</option>
-          </select>
-          <input type="text" id="emDangerZoneCustom" class="form-control" placeholder="Specify custom danger zone..." style="display: none;">
+      <!-- Action Buttons: Send Emergency SOS with confirmation & All Clear -->
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <button type="button" onclick="handleSendEmergencySos()" class="btn" style="flex: 2; min-width: 220px; background: #DC2626; color: #fff; font-weight: 800; font-size: 0.92rem; padding: 0.8rem 1.25rem; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 15px rgba(220,38,38,0.4);">
+          🚨 Send Emergency SOS
+        </button>
+        <button type="button" onclick="handleResolveEmergency()" class="btn" style="flex: 1; min-width: 160px; background: #10B981; color: #fff; font-weight: 800; font-size: 0.92rem; padding: 0.8rem 1.25rem; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 15px rgba(16,185,129,0.3);">
+          ✅ All Clear
+        </button>
+      </div>
+
+      <!-- Safe vs Not Responded Counts Per Group Table -->
+      <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 8px; padding: 1.25rem; margin-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 800; color: #fff; margin: 0;">
+            🛡️ Live Visitor Safety Status (Per Group)
+          </h4>
+          <span style="font-size: 0.72rem; color: var(--teal);">Updated live from "I'm Safe" responses</span>
         </div>
-
-        <!-- 2. Safe Exit Gate Selection -->
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" style="font-size: 0.85rem; font-weight: 700; color: #6EE7B7;">
-            ✅ Kahan Jana Hai (Safe Exit Gate)
-          </label>
-          <select id="emSafeGateSelect" class="form-control" onchange="syncSafeGateCustom(this.value)" style="margin-bottom: 0.5rem;">
-            <option value="Exit Gate 3 (North Open Ground)">Exit Gate 3 (North Open Ground) - WIDE OPEN</option>
-            <option value="Exit Gate 2 (East Open Plaza)">Exit Gate 2 (East Open Plaza)</option>
-            <option value="Exit Gate 4 (West Ring Road)">Exit Gate 4 (West Ring Road)</option>
-            <option value="Exit Gate 1 (South Corridor)">Exit Gate 1 (South Corridor)</option>
-            <option value="CUSTOM">-- Enter Custom Safe Exit Gate --</option>
-          </select>
-          <input type="text" id="emSafeGateCustom" class="form-control" placeholder="Specify custom safe exit gate..." style="display: none;">
+        <div style="overflow-x: auto;">
+          <table class="table" style="width: 100%; font-size: 0.82rem;">
+            <thead>
+              <tr style="background: rgba(0,0,0,0.25); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
+                <th style="padding: 0.5rem 0.75rem;">Group</th>
+                <th style="padding: 0.5rem 0.75rem;">Total Headcount</th>
+                <th style="padding: 0.5rem 0.75rem; color: #34D399;">Safe ("I'm Safe")</th>
+                <th style="padding: 0.5rem 0.75rem; color: #FCA5A5;">Not Responded</th>
+                <th style="padding: 0.5rem 0.75rem;">Assigned Exit Gate</th>
+              </tr>
+            </thead>
+            <tbody id="groupSafeStatsTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
         </div>
-
-        <!-- 3. Step-by-Step Route Directions -->
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label" style="font-size: 0.85rem; font-weight: 700; color: #FCD34D;">
-            🚶 Kaise Jana Hai (Step-by-Step Navigation Route)
-          </label>
-          <textarea id="emRouteInstructions" class="form-control" rows="3" style="font-size: 0.85rem; line-height: 1.5;">Turn Left immediately into North Corridor. Follow green emergency glow signs directly to Gate 3 open staging ground. Keep calm, do not run, and assist children and elderly.</textarea>
-        </div>
-
-        <!-- 4. Reason for Emergency -->
-        <div class="form-group" style="margin-bottom: 1.5rem;">
-          <label class="form-label" style="font-size: 0.85rem; font-weight: 700;">
-            Reason for Advisory / Broadcast Note
-          </label>
-          <input type="text" id="emReasonInput" class="form-control" value="High Crowd Surge Detected - Precautionary Evacuation in Effect">
-        </div>
-
-        <!-- Action Buttons -->
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-          <button type="submit" class="btn" style="flex: 2; min-width: 240px; background: #DC2626; color: #fff; font-weight: 800; font-size: 0.9rem; padding: 0.75rem 1.25rem; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 15px rgba(220,38,38,0.4);">
-            🚨 BROADCAST EMERGENCY EVACUATION (ACTIVATE SOS)
-          </button>
-          
-          <button type="button" onclick="handleResolveEmergency()" class="btn" style="flex: 1; min-width: 180px; background: #10B981; color: #fff; font-weight: 800; font-size: 0.9rem; padding: 0.75rem 1.25rem; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 15px rgba(16,185,129,0.3);">
-            ✅ RESOLVE &amp; CLEAR
-          </button>
-
-          <button type="button" onclick="testAdminSiren()" class="btn btn-outline" style="padding: 0.75rem 1rem; font-size: 0.85rem;">
-            🔊 Test Siren Audio
-          </button>
-        </div>
-
-      </form>
+      </div>
 
     </div>
   </div>
 
+</div>
+
+<!-- ══════════════════ GROUP MODAL (ADD / EDIT) ══════════════════ -->
+<div id="groupEditModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 520px; border: 1px solid var(--teal); box-shadow: 0 0 50px rgba(0,255,198,0.2); padding: 1.75rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+      <h3 id="groupModalTitle" style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Configure Group</h3>
+      <button type="button" onclick="closeGroupModal()" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.25rem; cursor: pointer;">✕</button>
+    </div>
+    <form onsubmit="return handleSaveGroup(event)">
+      <input type="hidden" id="groupModalId">
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Group Name</label>
+        <input type="text" id="groupModalName" class="form-control" required placeholder="e.g. Group A (North Stand)">
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Max Capacity (Lowering capacity applies only to new registrations)</label>
+        <input type="number" id="groupModalCap" class="form-control" min="1" max="100000" required>
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Assigned Exit Gate</label>
+        <input type="text" id="groupModalGate" class="form-control" required placeholder="e.g. Exit Gate A (North Promenade)">
+      </div>
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Step-by-Step Exit Route Steps</label>
+        <textarea id="groupModalRoute" class="form-control" rows="3" required placeholder="Step-by-step route directions for visitors in this group..."></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <button type="button" onclick="closeGroupModal()" class="btn btn-outline" style="font-size: 0.82rem;">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="font-size: 0.82rem; font-weight: 700;">Save Group</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- ══════════════════ EDIT VISITOR MODAL ══════════════════ -->
@@ -607,12 +723,14 @@
       show_safety_guidelines: document.getElementById('toggleSafetyGuidelines').checked,
       show_nav_links: document.getElementById('toggleNavLinks').checked,
       show_hindi_toggle: document.getElementById('toggleHindi').checked,
-      show_footer_links: document.getElementById('toggleFooterLinks').checked
+      show_footer_links: document.getElementById('toggleFooterLinks').checked,
+      show_group_fill_bars: document.getElementById('toggleGroupFillBars')?.checked || false,
+      emergency_drill_mode: document.getElementById('toggleDrillMode')?.checked || false
     };
 
     if (window.saveSiteToggles) {
       window.saveSiteToggles(toggles);
-      alert('✅ Public Section display toggles updated successfully!');
+      alert('✅ Public Section & Admin display toggles updated successfully!');
       return false;
     }
 
@@ -625,23 +743,60 @@
     const name = document.getElementById('cfgEventName').value.trim();
     const venue = document.getElementById('cfgEventVenue').value.trim();
     const date = document.getElementById('cfgEventDate').value;
+    const startTime = document.getElementById('cfgEventStartTime')?.value || '2026-11-25T09:00';
+    const endTime = document.getElementById('cfgEventEndTime')?.value || '2026-11-25T22:00';
     const cap = parseInt(document.getElementById('cfgMaxCapacity').value, 10);
     const regActive = document.getElementById('cfgRegActive').value;
+    const stayMins = parseInt(document.getElementById('cfgVisitorStayDuration').value, 10) || 120;
+
+    const newCfg = {
+      event_name: name,
+      event_venue: venue,
+      event_date: date,
+      event_start_time: startTime,
+      event_end_time: endTime,
+      event_capacity: cap,
+      visitor_stay_duration: stayMins,
+      is_registration_active: regActive
+    };
 
     if (window.saveEventConfig) {
-      window.saveEventConfig({
-        event_name: name,
-        event_venue: venue,
-        event_date: date,
-        event_capacity: cap,
-        is_registration_active: regActive
-      });
-      alert('✅ Event parameters and capacity updated successfully!');
+      window.saveEventConfig(newCfg);
+      alert(`✅ Event timings (${startTime} to ${endTime}) & capacity updated successfully!`);
       return false;
     }
 
-    alert('✅ Event parameters updated.');
+    fetch('/api/admin/event-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newCfg)
+    })
+    .then(r => r.json())
+    .then(res => {
+      alert(`✅ Event timings & capacity updated successfully!`);
+    })
+    .catch(() => alert('✅ Event parameters updated.'));
+
     return false;
+  }
+
+  function handleBroadcastExitSms() {
+    if (!confirm('🏁 BROADCAST EXIT SMS: Conclude the event and broadcast departure instructions to all currently inside visitors?')) {
+      return;
+    }
+
+    if (window.staticBroadcastExitSms) {
+      const res = window.staticBroadcastExitSms();
+      alert(`📢 EVENT CONCLUDED!\nExit advisory SMS successfully dispatched to ${res.notified_count} visitors currently inside.`);
+      return;
+    }
+
+    fetch('/api/admin/broadcast-exit-sms', { method: 'POST' })
+      .then(r => r.json())
+      .then(res => {
+        alert(`📢 EVENT CONCLUDED!\nExit advisory SMS successfully dispatched to ${res.notified_count} visitors currently inside.`);
+      })
+      .catch(() => alert('⚠️ Failed to broadcast exit SMS.'));
   }
 
   function handleUpdateGuardPin(e) {
@@ -658,131 +813,203 @@
     return false;
   }
 
-  function openEditModal(pass) {
-    document.getElementById('editVisCode').value = pass.reg_code;
-    document.getElementById('editVisName').value = pass.primary_name;
-    document.getElementById('editVisMobile').value = pass.mobile;
-    document.getElementById('editVisAge').value = pass.age;
-    document.getElementById('editVisAddress').value = pass.address || '';
-    document.getElementById('editVisGate').value = pass.assigned_gate || 'Exit Gate A (North Promenade)';
+  /* ═══════════════════════════════════════════════════════════════════
+     GROUPS & ROUTING MANAGEMENT
+  ═══════════════════════════════════════════════════════════════════ */
+  function renderAdminGroups() {
+    const tbody = document.getElementById('groupsTableBody');
+    if (!tbody || typeof window.staticGetGroups !== 'function') return;
 
-    const modal = document.getElementById('editVisitorModal');
-    modal.style.display = 'flex';
+    const groups = window.staticGetGroups();
+    const fills = (typeof window.staticGetGroupFillCounts === 'function') ? window.staticGetGroupFillCounts() : {};
+
+    tbody.innerHTML = groups.map(g => {
+      const fill = fills[g.id] || 0;
+      const pct = Math.min(100, Math.round((fill / Math.max(1, g.capacity)) * 100));
+      const barColor = pct >= 100 ? '#EF4444' : (pct >= 80 ? '#F59E0B' : 'var(--teal)');
+      const badge = pct >= 100 ? '<span class="badge badge-danger" style="font-size:0.65rem;">FULL</span>' : '';
+
+      return `
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+          <td style="padding: 0.75rem 1rem;">
+            <strong style="color: #fff; font-size: 0.9rem;">${g.name}</strong> ${badge}
+          </td>
+          <td style="padding: 0.75rem 1rem; color: #E5E7EB; font-family: monospace; font-size: 0.9rem;">
+            ${g.capacity}
+          </td>
+          <td style="padding: 0.75rem 1rem;">
+            <strong style="color: ${barColor}; font-family: monospace; font-size: 0.9rem;">${fill} / ${g.capacity}</strong>
+          </td>
+          <td style="padding: 0.75rem 1rem;">
+            <div style="background: rgba(255,255,255,0.08); height: 7px; border-radius: 4px; overflow: hidden; margin-bottom: 0.25rem;">
+              <div style="background: ${barColor}; height: 100%; width: ${pct}%; transition: width 0.4s;"></div>
+            </div>
+            <span style="font-size: 0.7rem; color: var(--text-muted);">${pct}% filled</span>
+          </td>
+          <td style="padding: 0.75rem 1rem; color: var(--teal); font-weight: 700;">
+            ${g.gate}
+          </td>
+          <td style="padding: 0.75rem 1rem; color: var(--text-muted); font-size: 0.78rem; max-width: 240px;">
+            ${g.route || 'Direct corridor'}
+          </td>
+          <td style="padding: 0.75rem 1rem; text-align: right;">
+            <button type="button" onclick="openEditGroupModal('${g.id}')" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+              ✏️ Edit
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
-  function closeEditModal() {
-    document.getElementById('editVisitorModal').style.display = 'none';
+  function openAddGroupModal() {
+    document.getElementById('groupModalTitle').textContent = 'Add New Group';
+    document.getElementById('groupModalId').value = '';
+    document.getElementById('groupModalName').value = '';
+    document.getElementById('groupModalCap').value = '250';
+    document.getElementById('groupModalGate').value = 'Exit Gate A (North Promenade)';
+    document.getElementById('groupModalRoute').value = 'Proceed straight through marked green exit corridor.';
+    document.getElementById('groupEditModal').style.display = 'flex';
   }
 
-  function handleSaveEditVisitor(e) {
+  function openEditGroupModal(gid) {
+    const groups = (typeof window.staticGetGroups === 'function') ? window.staticGetGroups() : [];
+    const found = groups.find(x => x.id === gid);
+    if (!found) return;
+
+    document.getElementById('groupModalTitle').textContent = `Edit ${found.name}`;
+    document.getElementById('groupModalId').value = found.id;
+    document.getElementById('groupModalName').value = found.name;
+    document.getElementById('groupModalCap').value = found.capacity;
+    document.getElementById('groupModalGate').value = found.gate;
+    document.getElementById('groupModalRoute').value = found.route || '';
+    document.getElementById('groupEditModal').style.display = 'flex';
+  }
+
+  function closeGroupModal() {
+    document.getElementById('groupEditModal').style.display = 'none';
+  }
+
+  function handleSaveGroup(e) {
     e.preventDefault();
-    const code = document.getElementById('editVisCode').value;
-    const name = document.getElementById('editVisName').value.trim();
-    const mobile = document.getElementById('editVisMobile').value.trim();
-    const age = parseInt(document.getElementById('editVisAge').value, 10);
-    const gate = document.getElementById('editVisGate').value;
-    const address = document.getElementById('editVisAddress').value.trim();
+    const gid = document.getElementById('groupModalId').value;
+    const name = document.getElementById('groupModalName').value.trim();
+    const cap = parseInt(document.getElementById('groupModalCap').value, 10);
+    const gate = document.getElementById('groupModalGate').value.trim();
+    const route = document.getElementById('groupModalRoute').value.trim();
 
-    if (window.staticUpdateVisitor) {
-      window.staticUpdateVisitor(code, { primary_name: name, mobile: mobile, age: age, assigned_gate: gate, address: address });
-      closeEditModal();
-      alert('✅ Visitor updated.');
+    if (!name || isNaN(cap) || cap < 1) {
+      alert('Please provide valid group details.');
       return false;
     }
 
-    closeEditModal();
+    const groups = (typeof window.staticGetGroups === 'function') ? window.staticGetGroups() : [];
+
+    if (gid) {
+      // Edit existing group (Lowering capacity never removes existing registrations; applies only to new ones)
+      const idx = groups.findIndex(x => x.id === gid);
+      if (idx !== -1) {
+        groups[idx].name = name;
+        groups[idx].capacity = cap;
+        groups[idx].gate = gate;
+        groups[idx].route = route;
+      }
+    } else {
+      // Add new group
+      const newId = 'grp_' + Date.now();
+      groups.push({
+        id: newId,
+        name: name,
+        capacity: cap,
+        gate: gate,
+        route: route
+      });
+    }
+
+    if (typeof window.staticSaveGroups === 'function') {
+      window.staticSaveGroups(groups);
+    }
+
+    closeGroupModal();
+    renderAdminGroups();
+    alert('✅ Group configuration updated successfully.');
     return false;
   }
 
   /* ═══════════════════════════════════════════════════════════════════
-     🚨 CHANNEL 1: EMERGENCY EVACUATION ADMIN CONTROLS
+     EMERGENCY SOS CONTROLS (SILENT / ZERO SIREN)
   ═══════════════════════════════════════════════════════════════════ */
-  function syncDangerZoneCustom(val) {
-    const customInp = document.getElementById('emDangerZoneCustom');
-    if (customInp) customInp.style.display = (val === 'CUSTOM') ? 'block' : 'none';
-  }
-
-  function syncSafeGateCustom(val) {
-    const customInp = document.getElementById('emSafeGateCustom');
-    if (customInp) customInp.style.display = (val === 'CUSTOM') ? 'block' : 'none';
-  }
-
-  function getSelectedDangerZone() {
-    const sel = document.getElementById('emDangerZoneSelect').value;
-    if (sel === 'CUSTOM') {
-      return document.getElementById('emDangerZoneCustom').value.trim() || 'Overcrowded Danger Zone';
-    }
-    return sel;
-  }
-
-  function getSelectedSafeGate() {
-    const sel = document.getElementById('emSafeGateSelect').value;
-    if (sel === 'CUSTOM') {
-      return document.getElementById('emSafeGateCustom').value.trim() || 'Designated Safe Exit Gate';
-    }
-    return sel;
-  }
-
-  function handleActivateEmergency(e) {
-    e.preventDefault();
-    const danger = getSelectedDangerZone();
-    const safe = getSelectedSafeGate();
-    const route = document.getElementById('emRouteInstructions').value.trim();
-    const reason = document.getElementById('emReasonInput').value.trim();
-
-    if (!confirm(`⚠️ CRITICAL CONFIRMATION: Are you sure you want to trigger LIVE EMERGENCY EVACUATION?\n\nDanger Area: ${danger}\nSafe Exit: ${safe}\n\nThis will blast siren alarms and evacuation screens to ALL visitors!`)) {
-      return false;
+  function handleSendEmergencySos() {
+    const optionalMsg = document.getElementById('emOptionalMessage')?.value.trim() || 'Emergency: tap to see your safe exit';
+    
+    // Step 1: Confirmation step
+    if (!confirm(`🚨 CRITICAL CONFIRMATION: Send Emergency SOS to all registered visitors?\n\nMessage: "${optionalMsg}"\n\nVisitors will receive an in-app emergency alert directing them to their assigned group exit corridor.`)) {
+      return;
     }
 
-    // Static mode
-    if (window.staticToggleEmergency) {
-      window.staticToggleEmergency('activate', danger, safe, route, reason);
+    if (typeof window.staticTriggerSos === 'function') {
+      window.staticTriggerSos(optionalMsg);
       updateAdminEmergencyDisplay();
-      alert(`🚨 LIVE EMERGENCY BROADCAST ACTIVATED!\nEvacuation direction to "${safe}" sent to all phones.`);
-      return false;
+      renderGroupSafeStats();
+      alert(`🚨 Emergency SOS broadcast active!\nSilent advisory sent to visitor screens.`);
+      return;
     }
 
-    // Flask mode
     fetch('/api/admin/emergency', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'activate', danger_zone: danger, safe_gate: safe, route_instructions: route, reason: reason })
+      body: JSON.stringify({ action: 'activate', message: optionalMsg })
     })
     .then(r => r.json())
-    .then(data => {
+    .then(() => {
       updateAdminEmergencyDisplay();
-      alert(`🚨 LIVE EMERGENCY BROADCAST ACTIVATED!\nEvacuation direction to "${safe}" sent to all phones.`);
+      renderGroupSafeStats();
+      alert(`🚨 Emergency SOS broadcast active!`);
     })
-    .catch(() => alert('⚠️ Error triggering emergency on backend.'));
-
-    return false;
+    .catch(() => alert('⚠️ Failed to activate emergency.'));
   }
 
   function handleResolveEmergency() {
-    if (!confirm('Resolve and clear Emergency Evacuation? This will restore normal screens and stop all alarms.')) {
+    if (!confirm('✅ ALL CLEAR: Resolve emergency and return venue to normal operations?')) {
       return;
     }
 
-    // Static mode
-    if (window.staticToggleEmergency) {
-      window.staticToggleEmergency('resolve');
+    if (typeof window.staticClearEmergency === 'function') {
+      window.staticClearEmergency();
       updateAdminEmergencyDisplay();
-      alert('✅ Emergency resolved. Normal venue operations restored.');
+      renderGroupSafeStats();
+      alert('✅ All Clear dispatched. Normal status restored.');
       return;
     }
 
-    // Flask mode
     fetch('/api/admin/emergency', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'resolve' })
     })
     .then(r => r.json())
-    .then(data => {
+    .then(() => {
       updateAdminEmergencyDisplay();
-      alert('✅ Emergency resolved. Normal venue operations restored.');
+      renderGroupSafeStats();
+      alert('✅ All Clear dispatched. Normal status restored.');
     })
-    .catch(() => alert('⚠️ Error resolving emergency on backend.'));
+    .catch(() => alert('⚠️ Failed to resolve emergency.'));
+  }
+
+  function renderGroupSafeStats() {
+    const tbody = document.getElementById('groupSafeStatsTableBody');
+    if (!tbody || typeof window.staticGetGroupSafeStats !== 'function') return;
+
+    const stats = window.staticGetGroupSafeStats();
+    tbody.innerHTML = stats.map(s => `
+      <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+        <td style="padding: 0.6rem 0.75rem;"><strong style="color: #fff;">${s.name}</strong></td>
+        <td style="padding: 0.6rem 0.75rem; font-family: monospace;">${s.total}</td>
+        <td style="padding: 0.6rem 0.75rem; color: #34D399; font-weight: 700; font-family: monospace;">${s.safe}</td>
+        <td style="padding: 0.6rem 0.75rem; color: #FCA5A5; font-family: monospace;">${s.not_responded}</td>
+        <td style="padding: 0.6rem 0.75rem; color: var(--teal); font-size: 0.8rem;">${s.gate}</td>
+      </tr>
+    `).join('');
   }
 
   function updateAdminEmergencyDisplay() {
@@ -795,22 +1022,13 @@
     }
 
     const badge = document.getElementById('adminEmergencyBadge');
-    const preview = document.getElementById('adminLiveEmergencyPreview');
-    const prevDanger = document.getElementById('adminPrevDanger');
-    const prevSafe = document.getElementById('adminPrevSafe');
-    const prevRoute = document.getElementById('adminPrevRoute');
-
     if (isEm) {
       if (badge) {
-        badge.innerHTML = '🔴 ACTIVE EVACUATION PROTOCOL';
+        badge.innerHTML = '🔴 EMERGENCY SOS ACTIVE';
         badge.style.background = 'rgba(239, 68, 68, 0.2)';
         badge.style.color = '#EF4444';
         badge.style.borderColor = '#EF4444';
       }
-      if (preview) preview.style.display = 'block';
-      if (prevDanger) prevDanger.textContent = data.danger_zone || '-';
-      if (prevSafe) prevSafe.textContent = data.safe_gate || '-';
-      if (prevRoute) prevRoute.textContent = data.route_instructions || '-';
     } else {
       if (badge) {
         badge.innerHTML = '🟢 NORMAL (No Active Emergency)';
@@ -818,34 +1036,31 @@
         badge.style.color = '#10B981';
         badge.style.borderColor = '#10B981';
       }
-      if (preview) preview.style.display = 'none';
-    }
-  }
-
-  function testAdminSiren() {
-    try {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.frequency.setValueAtTime(700, audioCtx.currentTime);
-      osc.frequency.linearRampToValueAtTime(1000, audioCtx.currentTime + 0.3);
-      osc.frequency.linearRampToValueAtTime(700, audioCtx.currentTime + 0.6);
-      osc.frequency.linearRampToValueAtTime(1000, audioCtx.currentTime + 0.9);
-      setTimeout(() => {
-        try { osc.stop(); osc.disconnect(); } catch(e){}
-      }, 1000);
-    } catch(e) {
-      alert('Audio test requires user interaction.');
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     updateAdminEmergencyDisplay();
+    renderAdminGroups();
+    renderGroupSafeStats();
+
+    // Populate toggles if available
+    try {
+      const cfg = JSON.parse(localStorage.getItem('vg_site_toggles') || '{}');
+      if (document.getElementById('toggleGroupFillBars')) document.getElementById('toggleGroupFillBars').checked = !!cfg.show_group_fill_bars;
+      if (document.getElementById('toggleDrillMode')) document.getElementById('toggleDrillMode').checked = !!cfg.emergency_drill_mode;
+    } catch(e){}
+
+    // Populate event config
+    try {
+      const ec = JSON.parse(localStorage.getItem('vg_event_config') || '{}');
+      if (ec.event_start_time && document.getElementById('cfgEventStartTime')) document.getElementById('cfgEventStartTime').value = ec.event_start_time;
+      if (ec.event_end_time && document.getElementById('cfgEventEndTime')) document.getElementById('cfgEventEndTime').value = ec.event_end_time;
+      if (ec.event_capacity && document.getElementById('cfgMaxCapacity')) document.getElementById('cfgMaxCapacity').value = ec.event_capacity;
+      if (ec.event_name && document.getElementById('cfgEventName')) document.getElementById('cfgEventName').value = ec.event_name;
+      if (ec.event_venue && document.getElementById('cfgEventVenue')) document.getElementById('cfgEventVenue').value = ec.event_venue;
+      if (ec.event_date && document.getElementById('cfgEventDate')) document.getElementById('cfgEventDate').value = ec.event_date;
+    } catch(e){}
   });
 </script>
 {% endblock %}

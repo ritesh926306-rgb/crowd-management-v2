@@ -74,6 +74,25 @@
 </div>
 
 <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    checkLockoutState();
+  });
+
+  function checkLockoutState() {
+    if (typeof window.staticCheckAdminLockout === 'function') {
+      const lock = window.staticCheckAdminLockout();
+      if (lock.locked) {
+        const errBox = document.getElementById('adminPinError');
+        errBox.textContent = `🔒 Account locked due to 5 failed attempts. Please try again in ${lock.remaining_minutes} minute(s).`;
+        errBox.style.display = 'block';
+        document.getElementById('adminPasswordInput').disabled = true;
+        document.getElementById('adminLoginBtn').disabled = true;
+        return true;
+      }
+    }
+    return false;
+  }
+
   function toggleAdminPinVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
     if (!input) return;
@@ -87,6 +106,11 @@
   }
 
   function handleAdminLogin(e) {
+    if (checkLockoutState()) {
+      e.preventDefault();
+      return false;
+    }
+
     const pwd = document.getElementById('adminPasswordInput').value.trim();
     const errBox = document.getElementById('adminPinError');
     errBox.style.display = 'none';
@@ -109,6 +133,9 @@
         errBox.style.display = 'block';
         document.getElementById('adminPasswordInput').value = '';
         document.getElementById('adminPasswordInput').focus();
+        if (res.locked) {
+          checkLockoutState();
+        }
       }
       return false;
     }

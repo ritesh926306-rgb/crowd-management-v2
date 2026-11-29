@@ -176,88 +176,148 @@
   </footer>
 
   <!-- ═══════════════════════════════════════════════════════════════════ -->
-  <!-- 🚨 CHANNEL 1: LIVE SOS EMERGENCY EVACUATION FULL-SCREEN OVERLAY      -->
+  <!-- 🚨 IN-APP EMERGENCY SOS ALERT BANNER (SMS-STYLE, SILENT)           -->
+  <!-- Visible ONLY when Admin triggers Emergency SOS                      -->
   <!-- ═══════════════════════════════════════════════════════════════════ -->
-  <div id="emergencyEvacuationOverlay" class="no-print" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(140, 0, 0, 0.96); backdrop-filter: blur(12px); overflow-y: auto; color: #fff; padding: 1.5rem 1rem; font-family: 'Inter', -apple-system, sans-serif; box-sizing: border-box;">
+  <div id="smsEmergencyToast" class="no-print" onclick="openGroupEmergencyView()"
+    style="display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 580px; z-index: 999998; background: #991B1B; border: 2px solid #EF4444; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 25px rgba(239,68,68,0.5); cursor: pointer; padding: 0.85rem 1rem; color: #fff; animation: smsSlideDown 0.35s ease-out;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+      <div style="display: flex; align-items: center; gap: 0.45rem;">
+        <span style="font-size: 1.15rem;">🚨</span>
+        <strong style="font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; color: #FEE2E2;">
+          EMERGENCY ADVISORY
+        </strong>
+      </div>
+      <span style="font-size: 0.7rem; color: #FCA5A5; background: rgba(0,0,0,0.3); padding: 0.15rem 0.5rem; border-radius: 10px;">
+        Tap to Open Exit Route
+      </span>
+    </div>
+    <div style="font-size: 0.92rem; font-weight: 800; color: #FFFFFF; line-height: 1.35;">
+      Emergency: tap to see your safe exit
+    </div>
+    <div id="smsToastAdminMsg" style="font-size: 0.78rem; color: #FEE2E2; margin-top: 0.2rem; display: none;"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚪 FULL-SCREEN GROUP EMERGENCY EXIT PAGE (SILENT, GROUP-SPECIFIC)   -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div id="groupEmergencyModal" class="no-print" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(10, 4, 4, 0.98); backdrop-filter: blur(14px); overflow-y: auto; color: #fff; padding: 1.25rem 1rem; font-family: 'Inter', -apple-system, sans-serif; box-sizing: border-box;">
     
-    <div style="max-width: 640px; margin: 0 auto; background: #110303; border: 3px solid #EF4444; border-radius: 16px; box-shadow: 0 0 50px rgba(239, 68, 68, 0.8), 0 20px 40px rgba(0,0,0,0.9); overflow: hidden; animation: sosPulse 1.2s infinite alternate;">
+    <div style="max-width: 620px; margin: 0 auto; background: #160808; border: 2.5px solid #EF4444; border-radius: 16px; box-shadow: 0 0 50px rgba(239, 68, 68, 0.4), 0 20px 40px rgba(0,0,0,0.9); overflow: hidden;">
       
-      <!-- Top Pulsing Hazard Banner -->
-      <div style="background: repeating-linear-gradient(45deg, #DC2626, #DC2626 15px, #991B1B 15px, #991B1B 30px); padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid rgba(255,255,255,0.2);">
-        <div style="display: flex; align-items: center; gap: 0.65rem;">
-          <span style="font-size: 1.8rem; animation: shakeSiren 0.6s infinite;">🚨</span>
+      <!-- Top Title Bar -->
+      <div style="background: #991B1B; padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid rgba(255,255,255,0.15);">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span style="font-size: 1.5rem;">🚨</span>
           <div>
-            <h2 style="margin: 0; font-size: 1.15rem; font-weight: 900; letter-spacing: 0.05em; color: #fff; text-transform: uppercase;">
-              EMERGENCY EVACUATION ALERT
+            <h2 style="margin: 0; font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; color: #fff; text-transform: uppercase;">
+              EMERGENCY SAFE EXIT GUIDANCE
             </h2>
-            <span style="font-size: 0.75rem; color: #FEE2E2; font-weight: 600;">
-              आपातकालीन निकास सूचना • CROWD SAFETY ADVISORY
+            <span style="font-size: 0.72rem; color: #FEE2E2; font-weight: 600;">
+              सुरक्षित निकास निर्देश · GROUP-SPECIFIC EVACUATION
             </span>
           </div>
         </div>
-        <button type="button" id="evacSirenToggleBtn" onclick="toggleEvacuationSiren()" style="background: rgba(0,0,0,0.5); border: 1.5px solid #fff; color: #fff; border-radius: 20px; padding: 0.35rem 0.75rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
-          <span id="evacSirenIcon">🔊</span> <span id="evacSirenText">Mute Siren</span>
+        <button type="button" onclick="closeGroupEmergencyView()" style="background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+          ✕
         </button>
       </div>
 
-      <!-- Main Emergency Body -->
-      <div style="padding: 1.5rem 1.25rem; text-align: center;">
+      <!-- Main Group-Specific Body -->
+      <div style="padding: 1.25rem;">
 
-        <!-- Danger Area Warning -->
-        <div style="background: rgba(220, 38, 38, 0.2); border: 1.5px solid #EF4444; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
-          <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #FCA5A5; font-weight: 800; display: block; margin-bottom: 0.2rem;">
-            ⚠️ KHATRA / DANGER AREA (DO NOT ENTER):
+        <!-- Admin Advisory Message (if any) -->
+        <div id="emAdminNoteBox" style="display: none; background: rgba(220, 38, 38, 0.2); border: 1.5px solid #EF4444; border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.15rem;">
+          <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #FCA5A5; font-weight: 800; display: block; margin-bottom: 0.2rem;">
+            📢 ADMIN BROADCAST ADVISORY:
           </span>
-          <div id="evacDangerZoneDisplay" style="font-size: 1.2rem; font-weight: 800; color: #FFFFFF;">
-            Main Gate &amp; Entrance Corridor Overcrowded
+          <div id="emAdminNoteText" style="font-size: 0.88rem; color: #FFFFFF; font-weight: 600;"></div>
+        </div>
+
+        <!-- Assigned Group & Direction Arrow Card -->
+        <div style="background: linear-gradient(135deg, rgba(0, 255, 198, 0.08), rgba(59, 130, 246, 0.08)); border: 2px solid var(--teal, #00FFC6); border-radius: 12px; padding: 1.15rem 1rem; margin-bottom: 1.15rem; text-align: center;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal, #00FFC6); font-weight: 800;">
+              YOUR ASSIGNED EVACUATION GROUP
+            </span>
+            <span id="emUserGroupBadge" class="badge badge-teal" style="font-size: 0.82rem; font-weight: 800; padding: 0.25rem 0.65rem;">
+              GROUP A
+            </span>
           </div>
-          <div id="evacReasonDisplay" style="font-size: 0.8rem; color: #FCA5A5; margin-top: 0.35rem;">
-            Heavy crowd buildup detected. Immediate evacuation in progress.
+
+          <!-- Direction Arrow -->
+          <div id="emDirectionArrow" style="font-size: 1.8rem; font-weight: 900; color: #FDE047; margin: 0.4rem 0;">
+            ⬆️ Turn Left -> North Promenade
+          </div>
+
+          <!-- Assigned Safe Exit Gate -->
+          <div style="background: #064E3B; border: 2px solid #10B981; border-radius: 10px; padding: 0.85rem; margin-top: 0.6rem;">
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: #6EE7B7; font-weight: 800; display: block;">
+              PROCEED CALMLY TO ASSIGNED GATE:
+            </span>
+            <strong id="emAssignedGateName" style="font-size: 1.35rem; color: #FFFFFF; display: block; margin-top: 0.2rem;">
+              Exit Gate A (North Promenade)
+            </strong>
           </div>
         </div>
 
-        <!-- Safe Exit Box (KAHAN JANA HAI) -->
-        <div style="background: #064E3B; border: 3px solid #10B981; border-radius: 12px; padding: 1.25rem 1rem; box-shadow: 0 0 30px rgba(16, 185, 129, 0.35); margin-bottom: 1.25rem; text-align: center;">
-          <span style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.1em; color: #6EE7B7; font-weight: 800; display: block; margin-bottom: 0.35rem;">
-            ✅ KAHAN JANA HAI (PROCEED IMMEDIATELY TO):
-          </span>
-          <div id="evacSafeGateDisplay" style="font-size: 1.6rem; font-weight: 900; color: #FFFFFF; text-shadow: 0 2px 10px rgba(0,0,0,0.5); line-height: 1.25;">
-            👉 EXIT GATE 3 (NORTH OPEN GROUND) 👈
-          </div>
-        </div>
-
-        <!-- Route Guidance (KAISE JANA HAI) -->
-        <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1.25rem; text-align: left;">
-          <h4 style="margin: 0 0 0.5rem 0; font-size: 0.85rem; color: #FCD34D; font-weight: 800; text-transform: uppercase; display: flex; align-items: center; gap: 0.4rem;">
-            <span>🚶</span> KAISE JANA HAI (EVACUATION ROUTE):
+        <!-- Step-by-Step Route Steps -->
+        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 1rem; margin-bottom: 1.15rem;">
+          <h4 style="margin: 0 0 0.5rem 0; font-size: 0.84rem; color: #FCD34D; font-weight: 800; text-transform: uppercase; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🚶</span> STEP-BY-STEP EVACUATION ROUTE:
           </h4>
-          <div id="evacRouteInstructions" style="font-size: 0.92rem; line-height: 1.55; color: #F3F4F6; font-weight: 500;">
-            Turn Left into North Corridor. Follow green emergency glow signs directly to Gate 3 open staging ground. Medical and rescue teams are deployed there.
+          <div id="emStepByStepRoute" style="font-size: 0.88rem; line-height: 1.6; color: #F3F4F6;">
+            1. Follow green floor illuminated signs towards North Corridor.<br>
+            2. Keep steady pace, do not push or run.<br>
+            3. Security personnel at Gate A are clearing the open transit ground.
+          </div>
+          <!-- Optional Map Image -->
+          <div id="emMapContainer" style="display: none; margin-top: 0.75rem; text-align: center;">
+            <img id="emMapImg" src="" alt="Exit Route Map" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--glass-border);">
           </div>
         </div>
 
-        <!-- Important Safety Dos & Don'ts -->
-        <div style="background: rgba(0, 0, 0, 0.4); border-left: 4px solid #F59E0B; padding: 0.75rem 1rem; border-radius: 6px; text-align: left; margin-bottom: 1.35rem; font-size: 0.8rem; line-height: 1.5; color: #E5E7EB;">
-          <strong style="color: #FBBF24; display: block; margin-bottom: 0.2rem;">🛡️ SHANTI AUR SURAKSHA PROTOCOL:</strong>
-          • Bhaagein nahi, dheere aur sambhal kar chalein (Do not run).<br>
-          • Bachhon aur buzurgo ko aage ya beech me rakhein.<br>
-          • Saaman ki chinta na karein, pehle surakshit bahar niklein.<br>
-          • On-site security guards ke isharon ka palan karein.
+        <!-- Built-in Assistant: "How do I get out?" + Manual Read Aloud Button -->
+        <div style="background: rgba(0, 0, 0, 0.4); border-left: 4px solid #3B82F6; padding: 0.85rem 1rem; border-radius: 6px; margin-bottom: 1.15rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.4rem;">
+            <strong style="color: #60A5FA; font-size: 0.84rem;">
+              💬 Assistant: "How do I get out? / बाहर कैसे निकलें?"
+            </strong>
+            <button type="button" id="emReadAloudBtn" onclick="readAloudEvacuationGuidance()"
+              style="background: rgba(59,130,246,0.25); border: 1.5px solid #3B82F6; color: #93C5FD; border-radius: 16px; padding: 0.25rem 0.65rem; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+              <span>🔊</span> <span id="emReadAloudText">Read Aloud / बोलकर सुनें</span>
+            </button>
+          </div>
+          <div id="emAssistantSpeechText" style="font-size: 0.82rem; line-height: 1.55; color: #E5E7EB;">
+            Stay calm and walk at a steady pace. Follow the green exit signs towards your assigned gate. Keep children with you. Staff along the corridor are ready to assist.<br>
+            शांत रहें और धीरे-धीरे आगे बढ़ें। अपने निर्धारित गेट की ओर लगे हरे आपातकालीन संकेतों का पालन करें।
+          </div>
         </div>
 
-        <!-- Emergency Helpdesk Call Buttons -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
-          <a href="tel:112" style="background: #DC2626; color: #fff; padding: 0.75rem; border-radius: 8px; font-weight: 800; font-size: 0.88rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.4rem; box-shadow: 0 4px 12px rgba(220,38,38,0.4);">
-            📞 Call Police / SOS (112)
+        <!-- "I'm Safe" Button -->
+        <div style="margin-bottom: 1rem;">
+          <button type="button" id="emImSafeBtn" onclick="handleMarkImSafe()"
+            style="width: 100%; background: #059669; color: #fff; border: 2px solid #34D399; border-radius: 10px; padding: 0.85rem 1rem; font-size: 1rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 15px rgba(5,150,105,0.35);">
+            <span>🛡️</span> <span id="emImSafeText">I'm Safe / मैं सुरक्षित हूँ</span>
+          </button>
+          <span style="font-size: 0.72rem; color: var(--text-muted); text-align: center; display: block; margin-top: 0.35rem;">
+            Tapping "I'm Safe" updates event command center headcount so rescue teams know you have cleared the area safely.
+          </span>
+        </div>
+
+        <!-- Emergency Helplines -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.85rem;">
+          <a href="tel:112" style="background: #DC2626; color: #fff; padding: 0.65rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+            📞 Police SOS (112)
           </a>
-          <a href="tel:108" style="background: #2563EB; color: #fff; padding: 0.75rem; border-radius: 8px; font-weight: 800; font-size: 0.88rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.4rem; box-shadow: 0 4px 12px rgba(37,99,235,0.4);">
-            🚑 Call Ambulance (108)
+          <a href="tel:108" style="background: #2563EB; color: #fff; padding: 0.65rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+            🚑 Ambulance (108)
           </a>
         </div>
 
-        <!-- Dismiss / Minimize for Staff -->
-        <button type="button" onclick="minimizeEmergencyOverlay()" style="background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #9CA3AF; padding: 0.4rem 0.85rem; border-radius: 6px; font-size: 0.74rem; cursor: pointer;">
-          Minimize Overlay (I have seen this)
+        <!-- Close / Minimize -->
+        <button type="button" onclick="closeGroupEmergencyView()" style="width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #9CA3AF; padding: 0.45rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">
+          Minimize &amp; Return to Pass View
         </button>
 
       </div>
@@ -265,185 +325,229 @@
   </div>
 
   <style>
-    @keyframes sosPulse {
-      0% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.4); }
-      100% { box-shadow: 0 0 60px rgba(239, 68, 68, 0.9); }
-    }
-    @keyframes shakeSiren {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(-12deg); }
-      75% { transform: rotate(12deg); }
+    @keyframes smsSlideDown {
+      0% { opacity: 0; transform: translate(-50%, -20px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
     }
   </style>
 
   <!-- ═══════════════════════════════════════════════════════════════════ -->
-  <!-- 🚨 CHANNEL 1: LIVE SIREN, VIBRATION & REAL-TIME POLL SCRIPT       -->
+  <!-- 🚨 SILENT EMERGENCY CONTROLLER & REAL-TIME LISTENER                 -->
+  <!-- Zero Audio / Zero Siren / Zero Autoplay                            -->
   <!-- ═══════════════════════════════════════════════════════════════════ -->
   <script>
     (function() {
-      // 1. Audio Siren Controller via Web Audio API
-      let audioCtx = null;
-      let osc = null;
-      let gainNode = null;
-      let sirenInterval = null;
-      let isSirenMuted = false;
+      'use strict';
+
       let isEmergencyActive = false;
+      let currentEmergencyData = null;
 
-      function startSirenAudio() {
-        if (isSirenMuted) return;
-        try {
-          if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-          if (!osc) {
-            osc = audioCtx.createOscillator();
-            gainNode = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
-            osc.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            osc.start();
-
-            let high = false;
-            sirenInterval = setInterval(() => {
-              if (osc && audioCtx) {
-                const targetFreq = high ? 650 : 980;
-                osc.frequency.linearRampToValueAtTime(targetFreq, audioCtx.currentTime + 0.35);
-                high = !high;
-              }
-            }, 400);
-          }
-        } catch (e) {
-          console.log('[SOS Siren] Audio autoplay pending user gesture');
-        }
-      }
-
-      function stopSirenAudio() {
-        if (sirenInterval) {
-          clearInterval(sirenInterval);
-          sirenInterval = null;
-        }
-        if (osc) {
-          try {
-            osc.stop();
-            osc.disconnect();
-          } catch(e){}
-          osc = null;
-        }
-      }
-
-      function startVibration() {
-        if ('vibrate' in navigator) {
-          try {
-            navigator.vibrate([400, 200, 400, 200, 600, 300]);
-          } catch(e){}
-        }
-      }
-
-      window.toggleEvacuationSiren = function() {
-        isSirenMuted = !isSirenMuted;
-        const icon = document.getElementById('evacSirenIcon');
-        const text = document.getElementById('evacSirenText');
-        if (isSirenMuted) {
-          stopSirenAudio();
-          if (icon) icon.textContent = '🔇';
-          if (text) text.textContent = 'Unmute Siren';
-        } else {
-          startSirenAudio();
-          if (icon) icon.textContent = '🔊';
-          if (text) text.textContent = 'Mute Siren';
-        }
-      };
-
-      window.minimizeEmergencyOverlay = function() {
-        const overlay = document.getElementById('emergencyEvacuationOverlay');
-        if (overlay) overlay.style.display = 'none';
-        stopSirenAudio();
-      };
-
-      function renderEmergencyOverlay(data) {
-        const overlay = document.getElementById('emergencyEvacuationOverlay');
-        if (!overlay) return;
-
-        const dangerEl = document.getElementById('evacDangerZoneDisplay');
-        const safeEl = document.getElementById('evacSafeGateDisplay');
-        const routeEl = document.getElementById('evacRouteInstructions');
-        const reasonEl = document.getElementById('evacReasonDisplay');
-
-        if (dangerEl) dangerEl.textContent = data.danger_zone || 'Main Gate & Corridor Overcrowded';
-        if (safeEl) safeEl.textContent = `👉 ${data.safe_gate || 'EXIT GATE 3 (NORTH OPEN GROUND)'} 👈`;
-        if (routeEl) routeEl.textContent = data.route_instructions || 'Turn Left into North Corridor. Follow green emergency glow signs directly to Gate 3 open ground.';
-        if (reasonEl) reasonEl.textContent = data.reason || 'Heavy crowd buildup detected. Immediate evacuation in progress.';
-
-        overlay.style.display = 'block';
-        startSirenAudio();
-        startVibration();
-      }
-
-      function hideEmergencyOverlay() {
-        const overlay = document.getElementById('emergencyEvacuationOverlay');
-        if (overlay) overlay.style.display = 'none';
-        stopSirenAudio();
-      }
-
-      // Check emergency status periodically
-      function checkEmergencyStatus() {
-        // 1. Try static mode localStorage state first
+      // 1. Core polling / listener (checks localStorage and/or backend API)
+      function syncEmergencyStatus() {
+        // Path A: Static mode (GitHub Pages)
         if (typeof window.staticGetEmergencyState === 'function') {
           const st = window.staticGetEmergencyState();
-          if (st && st.is_emergency) {
-            if (!isEmergencyActive) {
-              isEmergencyActive = true;
-              renderEmergencyOverlay(st);
+          const active = !!(st && st.is_emergency);
+          handleEmergencyStateChange(active, st);
+          return;
+        }
+
+        // Path B: Flask backend mode
+        if (window.IS_FLASK_BACKEND) {
+          fetch('/api/emergency/status', { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => {
+              const active = !!(data && data.is_emergency);
+              handleEmergencyStateChange(active, data);
+            })
+            .catch(() => {});
+        }
+      }
+
+      function handleEmergencyStateChange(active, data) {
+        currentEmergencyData = data || {};
+        const toast = document.getElementById('smsEmergencyToast');
+        const modal = document.getElementById('groupEmergencyModal');
+
+        if (active) {
+          isEmergencyActive = true;
+          // Show SMS-style toast
+          if (toast) {
+            toast.style.display = 'block';
+            const noteEl = document.getElementById('smsToastAdminMsg');
+            if (noteEl) {
+              if (data.message || data.reason) {
+                noteEl.textContent = data.message || data.reason;
+                noteEl.style.display = 'block';
+              } else {
+                noteEl.style.display = 'none';
+              }
             }
-            return;
-          } else if (isEmergencyActive) {
-            isEmergencyActive = false;
-            hideEmergencyOverlay();
-            return;
+          }
+        } else {
+          isEmergencyActive = false;
+          // Hide both toast and full-screen view
+          if (toast) toast.style.display = 'none';
+          if (modal) modal.style.display = 'none';
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        }
+      }
+
+      // 2. Open Group-Specific Emergency View
+      window.openGroupEmergencyView = function() {
+        const modal = document.getElementById('groupEmergencyModal');
+        if (!modal) return;
+
+        // Detect user's group
+        let userGroup = 'Group A';
+        let userGate = 'Exit Gate A (North Promenade)';
+        let routeSteps = 'Turn Left into North Corridor. Follow green exit signs directly to Gate A.';
+        let directionArrow = '⬆️ Turn Left -> North Promenade';
+        let mapImage = '';
+
+        // Check active pass in session or localStorage
+        let myPass = null;
+        try {
+          myPass = JSON.parse(sessionStorage.getItem('vg_active_pass') || localStorage.getItem('vg_offline_pass') || 'null');
+        } catch(e) {}
+
+        if (myPass && myPass.assigned_group) {
+          userGroup = myPass.assigned_group;
+          userGate = myPass.assigned_gate || userGate;
+        }
+
+        // Get group configuration set by Admin
+        if (typeof window.staticGetGroups === 'function') {
+          const groups = window.staticGetGroups();
+          const found = groups.find(g => g.name === userGroup || g.id === userGroup);
+          if (found) {
+            userGate = found.gate || userGate;
+            routeSteps = found.route_steps || routeSteps;
+            directionArrow = found.direction_arrow || directionArrow;
+            mapImage = found.map_image || '';
           }
         }
 
-        // 2. Otherwise query backend API
-        fetch('/api/emergency/status')
-          .then(res => res.json())
-          .then(data => {
-            if (data.success && data.is_emergency) {
-              if (!isEmergencyActive) {
-                isEmergencyActive = true;
-                renderEmergencyOverlay(data);
-              }
-            } else if (isEmergencyActive) {
-              isEmergencyActive = false;
-              hideEmergencyOverlay();
-            }
-          })
-          .catch(() => {});
-      }
+        // Render details into modal
+        const groupBadge = document.getElementById('emUserGroupBadge');
+        const gateName = document.getElementById('emAssignedGateName');
+        const arrowEl = document.getElementById('emDirectionArrow');
+        const stepsEl = document.getElementById('emStepByStepRoute');
+        const adminBox = document.getElementById('emAdminNoteBox');
+        const adminText = document.getElementById('emAdminNoteText');
+        const speechText = document.getElementById('emAssistantSpeechText');
 
-      // Start periodic poller every 2.5 seconds
-      setInterval(checkEmergencyStatus, 2500);
-      setTimeout(checkEmergencyStatus, 800);
+        if (groupBadge) groupBadge.textContent = userGroup;
+        if (gateName) gateName.textContent = userGate;
+        if (arrowEl) arrowEl.textContent = directionArrow;
+        if (stepsEl) stepsEl.innerHTML = routeSteps.replace(/\n/g, '<br>');
 
-      // Listen to cross-tab storage changes
+        const adminMsg = currentEmergencyData ? (currentEmergencyData.message || currentEmergencyData.reason) : '';
+        if (adminBox && adminText) {
+          if (adminMsg) {
+            adminText.textContent = adminMsg;
+            adminBox.style.display = 'block';
+          } else {
+            adminBox.style.display = 'none';
+          }
+        }
+
+        if (speechText) {
+          speechText.innerHTML = `Please stay calm and walk at a steady pace. Follow the green emergency signs directly to your assigned <strong>${userGate}</strong>. Keep children and elderly with you.<br>शांत रहें और धीरे-धीरे आगे बढ़ें। अपने निर्धारित <strong>${userGate}</strong> की ओर लगे हरे आपातकालीन संकेतों का पालन करें।`;
+        }
+
+        // Check if user already marked safe
+        const safeBtn = document.getElementById('emImSafeBtn');
+        const safeText = document.getElementById('emImSafeText');
+        const isSafe = localStorage.getItem('vg_user_safe') === 'true';
+        if (safeBtn && safeText) {
+          if (isSafe) {
+            safeBtn.style.background = '#065F46';
+            safeBtn.style.borderColor = '#10B981';
+            safeText.textContent = '✅ You are marked SAFE';
+          } else {
+            safeBtn.style.background = '#059669';
+            safeBtn.style.borderColor = '#34D399';
+            safeText.textContent = "I'm Safe / मैं सुरक्षित हूँ";
+          }
+        }
+
+        modal.style.display = 'block';
+      };
+
+      window.closeGroupEmergencyView = function() {
+        const modal = document.getElementById('groupEmergencyModal');
+        if (modal) modal.style.display = 'none';
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      };
+
+      // 3. User-triggered Read Aloud (VOICE ONLY ON USER TAP — NEVER AUTOMATIC)
+      window.readAloudEvacuationGuidance = function() {
+        if (!('speechSynthesis' in window)) {
+          alert('Text-to-speech is not supported on this browser.');
+          return;
+        }
+
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          const btnText = document.getElementById('emReadAloudText');
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+          return;
+        }
+
+        const gateName = document.getElementById('emAssignedGateName')?.textContent || 'designated exit gate';
+        const textToSpeak = `Emergency evacuation guidance. Please remain calm. Proceed calmly to ${gateName}. Do not run. Security staff are ready to guide you.`;
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+
+        const btnText = document.getElementById('emReadAloudText');
+        if (btnText) btnText.textContent = '⏹ Stop Voice';
+
+        utterance.onend = function() {
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+        };
+        utterance.onerror = function() {
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+        };
+
+        window.speechSynthesis.speak(utterance);
+      };
+
+      // 4. "I'm Safe" User Button Handler
+      window.handleMarkImSafe = function() {
+        let passId = 'ANON';
+        try {
+          const myPass = JSON.parse(sessionStorage.getItem('vg_active_pass') || localStorage.getItem('vg_offline_pass') || '{}');
+          passId = myPass.visitor_id || myPass.reg_code || 'ANON';
+        } catch(e) {}
+
+        if (typeof window.staticReportSafe === 'function') {
+          window.staticReportSafe(passId);
+        } else {
+          localStorage.setItem('vg_user_safe', 'true');
+        }
+
+        const safeBtn = document.getElementById('emImSafeBtn');
+        const safeText = document.getElementById('emImSafeText');
+        if (safeBtn && safeText) {
+          safeBtn.style.background = '#065F46';
+          safeBtn.style.borderColor = '#10B981';
+          safeText.textContent = '✅ You are marked SAFE';
+        }
+        alert('✅ You have been marked SAFE. Please stay in the designated open assembly ground.');
+      };
+
+      // 5. Polling intervals and storage listeners
+      setTimeout(syncEmergencyStatus, 600);
+      setInterval(syncEmergencyStatus, 2500);
+
       window.addEventListener('storage', function(e) {
-        if (e.key === 'vg_emergency_state') {
-          checkEmergencyStatus();
-        }
+        if (e.key === 'vg_emergency_state') syncEmergencyStatus();
       });
-      window.addEventListener('vg_emergency_changed', function() {
-        checkEmergencyStatus();
-      });
+      window.addEventListener('vg_emergency_changed', syncEmergencyStatus);
 
-      // User click anywhere on page allows Web Audio to play if blocked initially
-      document.addEventListener('click', function() {
-        if (isEmergencyActive && !isSirenMuted && !osc) {
-          startSirenAudio();
-        }
-      }, { once: true });
     })();
   </script>
 
