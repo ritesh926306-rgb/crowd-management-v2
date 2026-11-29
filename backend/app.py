@@ -1800,6 +1800,34 @@ def api_check_out(reg_code):
     })
 
 
+@app.route("/api/pass-status/<reg_code>", methods=["GET"])
+def api_pass_status(reg_code):
+    """Return live pass status for countdown timer polling on visitor pass page."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT checked_in, checked_in_at, checked_out, checked_out_at FROM registrations WHERE reg_code = ? OR visitor_id = ?",
+        (reg_code, reg_code)
+    )
+    reg = cursor.fetchone()
+    conn.close()
+
+    if not reg:
+        return jsonify({"success": False, "message": "Not found"}), 404
+
+    reg = dict(reg)
+    stay_duration_minutes = int(_get_setting("visitor_stay_duration") or "120")
+
+    return jsonify({
+        "success": True,
+        "checked_in": bool(reg.get("checked_in")),
+        "checked_in_at": reg.get("checked_in_at"),
+        "checked_out": bool(reg.get("checked_out")),
+        "checked_out_at": reg.get("checked_out_at"),
+        "stay_duration_seconds": stay_duration_minutes * 60,
+    })
+
+
 # ---------------------------------------------------------------------------
 # ADMIN COMMAND CENTER
 # ---------------------------------------------------------------------------

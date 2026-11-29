@@ -281,17 +281,48 @@
     const file = e.target.files[0];
     if (!file) return;
 
-    const scanner = new Html5Qrcode('qrReaderViewport');
-    scanner.scanFile(file, true)
-      .then(decodedText => {
-        processScannedQrData(decodedText);
-      })
-      .catch(err => {
-        alert('Could not decode QR code from image. Please ensure the QR is sharp and clearly visible.');
-      })
-      .finally(() => {
-        e.target.value = '';
-      });
+    // Stop camera scanner first to avoid "ongoing camera scan" conflict
+    const doScan = () => {
+      // Use a fresh hidden div for file scanning to avoid conflicts with camera viewport
+      let fileScanDiv = document.getElementById('qrFileScanDiv');
+      if (!fileScanDiv) {
+        fileScanDiv = document.createElement('div');
+        fileScanDiv.id = 'qrFileScanDiv';
+        fileScanDiv.style.display = 'none';
+        document.body.appendChild(fileScanDiv);
+      }
+      const fileScanner = new Html5Qrcode('qrFileScanDiv');
+      fileScanner.scanFile(file, true)
+        .then(decodedText => {
+          processScannedQrData(decodedText);
+        })
+        .catch(() => {
+          alert('No readable QR code found in selected photo. Please ensure the QR code is clearly visible and try again.');
+        })
+        .finally(() => {
+          e.target.value = '';
+          fileScanner.clear().catch(() => {});
+        });
+    };
+
+    if (isCameraScanning) {
+      // Stop camera first, then scan file
+      if (html5QrScanner) {
+        html5QrScanner.stop().catch(() => {}).finally(() => {
+          isCameraScanning = false;
+          const wrapper = document.getElementById('viewfinderWrapper');
+          const btn = document.getElementById('cameraToggleBtn');
+          if (wrapper) wrapper.style.display = 'none';
+          if (btn) { btn.textContent = '📷 Start Camera Scanner'; btn.classList.add('btn-primary'); btn.classList.remove('btn-outline'); }
+          doScan();
+        });
+      } else {
+        isCameraScanning = false;
+        doScan();
+      }
+    } else {
+      doScan();
+    }
   }
 
   function handleManualPassVerify(e) {

@@ -288,6 +288,7 @@
       let sirenInterval = null;
       let isSirenMuted = false;
       let isEmergencyActive = false;
+      let _userHasInteracted = false;  // tracks if user has tapped/clicked first
 
       function startSirenAudio() {
         if (isSirenMuted) return;
@@ -379,7 +380,12 @@
         if (reasonEl) reasonEl.textContent = data.reason || 'Heavy crowd buildup detected. Immediate evacuation in progress.';
 
         overlay.style.display = 'block';
-        startSirenAudio();
+        // Siren only starts AFTER user interacts with the page (browser autoplay policy)
+        // It is triggered by the click listener below, not here directly.
+        // But if user already interacted before this call, try to start:
+        if (_userHasInteracted) {
+          startSirenAudio();
+        }
         startVibration();
       }
 
@@ -453,12 +459,16 @@
         checkEmergencyStatus();
       });
 
-      // User click anywhere on page allows Web Audio to play if blocked initially
-      document.addEventListener('click', function() {
+      // On first user interaction: if emergency is already active, start siren now
+      // (Browser autoplay policy blocks audio before user interaction)
+      function _onFirstInteraction() {
+        _userHasInteracted = true;
         if (isEmergencyActive && !isSirenMuted && !osc) {
           startSirenAudio();
         }
-      }, { once: true });
+      }
+      document.addEventListener('click', _onFirstInteraction, { once: true });
+      document.addEventListener('touchstart', _onFirstInteraction, { once: true });
     })();
   </script>
 
