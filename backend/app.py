@@ -869,13 +869,15 @@ def check_admin_password(candidate: str) -> bool:
 
 
 def check_guard_password(candidate: str) -> bool:
-    """Verify guard portal password against bcrypt hash, falling back to plaintext setting."""
+    """Verify guard portal password against bcrypt hash, falling back to plaintext setting.
+    Only falls back to the default env GUARD_PIN if no DB password has ever been set.
+    """
     stored_hash = _get_setting("guard_password_hash")
-    if stored_hash and _bcrypt_check(candidate, stored_hash):
-        return True
+    if stored_hash:
+        return _bcrypt_check(candidate, stored_hash)
     plain = _get_setting("guard_password")
-    if plain and candidate == plain:
-        return True
+    if plain:
+        return candidate == plain
     return candidate == GUARD_PIN
 
 
