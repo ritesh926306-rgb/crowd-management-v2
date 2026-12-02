@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VenueGuard — Official Visitor Pass & Crowd Management</title>
+  <meta name="description"
+    content="VenueGuard — Professional crowd safety and event entry management system with digital QR verification and smart multi-gate routing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="static/style.css">
+  <script>
+    window.IS_FLASK_BACKEND = ("false" === "true");
+    window.IS_STATIC_BUILD = !window.IS_FLASK_BACKEND;
+  </script>
+  <script src="static/static-mode.js" defer></script>
+  
+</head>
+
+<body>
+
+  <!-- ═══════════════════════ EMERGENCY BROADCAST BANNER ═══════════════════════ -->
+  
+
+  <!-- ═══════════════════════ PUBLIC HEADER & NAVIGATION ═══════════════════════ -->
+  <header class="app-header no-print">
+    <div class="header-container"
+      style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem;">
+
+      <!-- Brand Logo & Title -->
+      <a href="index.html" class="brand-wrapper" title="VenueGuard Home"
+        style="display: flex; align-items: center; gap: 0.65rem; text-decoration: none;">
+        <div class="brand-logo-icon"
+          style="width: 38px; height: 38px; background: rgba(0,255,198,0.12); border: 1.5px solid rgba(0,255,198,0.3); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+          🛡️
+        </div>
+        <div>
+          <div class="brand-title"
+            style="display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; font-weight: 900; letter-spacing: -0.01em; color: #fff;">
+            VENUEGUARD
+            <span id="staffRoleBadge" style="display: none;" class="badge badge-teal"></span>
+          </div>
+          <div class="brand-subtitle" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
+            Smart Crowd Management System
+          </div>
+        </div>
+      </a>
+
+      <!-- Public Navigation Menu (Clean & Visitor-Focused) -->
+      <nav class="header-actions" aria-label="Main Navigation"
+        style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+
+        <!-- Always Visible Links -->
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#registrationSection" class="nav-link">Register</a>
+        <a href="index.html#checkPassSection" class="nav-link">Check My Pass</a>
+
+        <!-- Admin Toggleable Public Links (Hidden by default, shown via Admin Toggle) -->
+        <span id="adminToggleNavLinks" class="admin-toggle-nav"
+          style="display: none; align-items: center; gap: 0.75rem;">
+          <a href="venue_info.html" class="nav-link">Venue &amp; Gates</a>
+          <a href="help_contact.html" class="nav-link">Help &amp; Safety</a>
+        </span>
+
+        <!-- Authenticated Staff Controls (Shown only if logged in) -->
+        <span id="authStaffNav" style="display: none; align-items: center; gap: 0.65rem;">
+          <a href="admin.html" id="navAdminDashboardLink" class="nav-link"
+            style="display: none; color: var(--teal); font-weight: 700;">⚙️ Dashboard</a>
+          <a href="verify_terminal.html" id="navGuardScannerLink" class="nav-link"
+            style="display: none; color: #60A5FA; font-weight: 700;">🛡️ Scanner</a>
+          <a href="#" onclick="handleStaffLogout(event)" class="nav-link"
+            style="color: var(--red); font-size: 0.8rem;">Logout</a>
+        </span>
+
+        <!-- Hindi Language Switcher (Hidden by default, toggleable by Admin) -->
+        <span id="adminToggleHindi" class="admin-toggle-nav" style="display: none;">
+          <button id="langToggleBtn" class="lang-toggle-btn" onclick="toggleLanguage()" title="Switch Language"
+            style="font-size: 0.76rem; padding: 0.3rem 0.65rem;">
+            🌐 <span id="langBtnText">हिंदी</span>
+          </button>
+        </span>
+
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════ FLASH NOTIFICATIONS ═══════════════════════ -->
+  
+  
+  
+
+  <!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+  <main class="main-wrapper" style="min-height: calc(100vh - 220px);">
+    
+<div class="homepage-container" style="max-width: 960px; margin: 0 auto; padding: 1rem 1rem 3.5rem;">
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 1: HERO & LIVE CAPACITY STATUS
+       (Publicly visible on Home)
+  ══════════════════════════════════════════════════════════ -->
+  <section class="hero-section"
+    style="text-align: center; padding: 2.25rem 1.25rem 2.5rem; background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,255,198,0.12), transparent 70%); border-radius: var(--radius-lg); margin-bottom: 2rem; border: 1px solid rgba(0,255,198,0.15); box-shadow: var(--shadow-card);">
+
+    <!-- Status Pill -->
+    <div
+      style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(0,255,198,0.08); border: 1px solid rgba(0,255,198,0.25); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 700; color: var(--teal); margin-bottom: 1rem;">
+      <span>🏛️</span>
+      <span id="heroBadgeText">Official Venue Entry Pass</span>
+      <span style="width: 6px; height: 6px; background: var(--teal); border-radius: 50%;"></span>
+      <span id="heroRegStatusText" style="color: #4ADE80;">Open for Visitors</span>
+    </div>
+
+    <!-- Event Title -->
+    <h1 id="heroEventTitle"
+      style="font-size: clamp(1.6rem, 3.8vw, 2.6rem); font-weight: 800; color: #fff; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 0.65rem;">
+      Community Cultural & Exhibition Gathering
+    </h1>
+
+    <p id="heroEventDesc"
+      style="font-size: clamp(0.9rem, 1.6vw, 1.05rem); color: var(--text-secondary); max-width: 620px; margin: 0 auto 1.5rem; line-height: 1.6;">
+      Smart crowd management, zoned queuing, and visitor safety system.
+    </p>
+
+    <!-- Event Meta Pills (Venue, Date, Time) -->
+    <div
+      style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.75rem;">
+      <div
+        style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.4rem 0.85rem; font-size: 0.82rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;">
+        <span>📍</span> <strong id="heroVenue">Venue: City Grand Grounds & Exhibition Center</strong>
+      </div>
+      <div
+        style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.4rem 0.85rem; font-size: 0.82rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;">
+        <span>📅</span> <strong id="heroDate">Date: 2026-11-25</strong>
+      </div>
+      <div
+        style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.4rem 0.85rem; font-size: 0.82rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;">
+        <span>🚪</span> <strong>Entry: Gate 1 (Turnstiles)</strong>
+      </div>
+    </div>
+
+    <!-- Live Capacity Status Card -->
+    <div
+      style="max-width: 680px; margin: 0 auto 1.5rem; background: rgba(7,20,40,0.8); border: 1px solid rgba(0,255,198,0.22); border-radius: var(--radius-md); padding: 1.15rem 1.25rem;">
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem;">
+        <span
+          style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--teal);">
+          👥 Live Venue Capacity Status
+        </span>
+        <span id="capacityStatusBadge" class="badge badge-teal" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;">
+          Normal Occupancy
+        </span>
+      </div>
+
+      <!-- Capacity Progress Bar -->
+      <div
+        style="background: rgba(255,255,255,0.08); border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 0.75rem;">
+        <div id="capacityProgressBar"
+          style="width: 15%; height: 100%; background: linear-gradient(90deg, #00FFC6, #3B82F6); border-radius: 999px; transition: width 0.5s ease;">
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div
+        style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; font-size: 0.8rem;">
+        <div>
+          <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">TOTAL CAPACITY</span>
+          <strong id="statCapacityMax" style="color: #fff; font-size: 1.05rem;">1,000</strong>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">REGISTERED</span>
+          <strong id="statCapacityRegistered" style="color: var(--teal); font-size: 1.05rem;">12</strong>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">AVAILABLE SLOTS</span>
+          <strong id="statCapacityRemaining" style="color: #4ADE80; font-size: 1.05rem;">988</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Action Buttons -->
+    <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.85rem;">
+      <a href="#registrationSection" class="btn btn-primary"
+        style="min-width: 200px; font-weight: 700; padding: 0.75rem 1.25rem;">
+        <span>📝</span> Register Pass (30s)
+      </a>
+      <a href="#checkPassSection" class="btn btn-outline" style="min-width: 200px; padding: 0.75rem 1.25rem;">
+        <span>🔍</span> Check My Pass
+      </a>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 2: INSTANT DIGITAL ID CARD RESULT DISPLAY
+       (Appears automatically upon registration or lookup)
+  ══════════════════════════════════════════════════════════ -->
+  <section id="instantIdCardSection" style="display: none; scroll-margin-top: 3rem; margin-bottom: 3rem;">
+    <div style="text-align: center; margin-bottom: 1.25rem;">
+      <span class="badge badge-teal" style="font-size: 0.75rem; padding: 0.25rem 0.75rem; margin-bottom: 0.35rem;">
+        ✅ Registration Complete
+      </span>
+      <h2 style="font-size: 1.5rem; font-weight: 800; color: #fff;">
+        Your Official Digital Visitor ID Card
+      </h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 480px; margin: 0 auto;">
+        Save this pass on your phone or print it. Present the QR code at Gate 1 for fast turnstile clearance.
+      </p>
+    </div>
+
+    <!-- Card Badge Wrapper -->
+    <div id="visitorCardWrapper" class="card"
+      style="max-width: 680px; margin: 0 auto; background: linear-gradient(145deg, #0A1C35, #040D18); border: 2px solid rgba(0,255,198,0.35); border-radius: var(--radius-lg); box-shadow: 0 12px 40px rgba(0,0,0,0.6), 0 0 30px rgba(0,255,198,0.15); overflow: hidden; position: relative;">
+
+      <!-- Top Colored Stripe -->
+      <div style="background: linear-gradient(90deg, #00FFC6, #3B82F6, #A855F7, #00FFC6); height: 6px; width: 100%;">
+      </div>
+
+      <!-- Card Header -->
+      <div
+        style="padding: 1rem 1.25rem; background: rgba(0,0,0,0.35); border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <div
+            style="width: 38px; height: 38px; background: rgba(0,255,198,0.12); border: 1px solid rgba(0,255,198,0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+            🏛️
+          </div>
+          <div>
+            <span
+              style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); font-weight: 800; display: block;">
+              DIGITAL ENTRY PASS
+            </span>
+            <strong id="cardEventTitle" style="font-size: 0.95rem; color: #fff;">Community Gathering</strong>
+          </div>
+        </div>
+
+        <span id="cardStatusBadge" class="badge badge-teal"
+          style="font-size: 0.72rem; padding: 0.25rem 0.65rem; font-weight: 800;">
+          ✅ VALID PASS
+        </span>
+      </div>
+
+      <!-- Card Body Grid -->
+      <div
+        style="padding: 1.5rem 1.25rem; display: grid; grid-template-columns: 1fr auto; gap: 1.25rem; align-items: center;">
+
+        <!-- Left: Visitor Details -->
+        <div>
+          <span
+            style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">VISITOR
+            NAME</span>
+          <h2 id="cardVisitorName" style="font-size: 1.45rem; font-weight: 900; color: #fff; margin: 0.1rem 0 0.4rem;">
+            Rajesh Kumar
+          </h2>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+            <div
+              style="background: rgba(0,255,198,0.1); border: 1px solid rgba(0,255,198,0.25); border-radius: 6px; padding: 0.2rem 0.55rem; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--teal);">
+              ID: <span id="cardVisitorId">VG-VIS-10492</span>
+            </div>
+            <div
+              style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 6px; padding: 0.2rem 0.55rem; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; color: var(--text-secondary);">
+              REF: <span id="cardRegCode">REG-A1B2C3</span>
+            </div>
+          </div>
+
+          <div
+            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.75rem; margin-bottom: 1rem; font-size: 0.8rem;">
+            <div>
+              <span style="color: var(--text-muted); display: block; font-size: 0.68rem;">GROUP</span>
+              <strong id="cardGroupName" style="color: var(--teal);">Group A</strong>
+            </div>
+            <div>
+              <span style="color: var(--text-muted); display: block; font-size: 0.68rem;">GROUP SIZE</span>
+              <strong id="cardGroupSize" style="color: #fff;">1 Person (Solo)</strong>
+            </div>
+            <div>
+              <span style="color: var(--text-muted); display: block; font-size: 0.68rem;">AGE</span>
+              <strong id="cardAge" style="color: #fff;">32 Yrs</strong>
+            </div>
+          </div>
+
+          <!-- Assigned Exit Gate -->
+          <div
+            style="background: rgba(0,173,181,0.08); border-left: 3px solid var(--teal); border-radius: 4px; padding: 0.5rem 0.75rem;">
+            <span
+              style="font-size: 0.65rem; text-transform: uppercase; color: var(--teal); font-weight: 800; display: block;">
+              ASSIGNED EXIT CORRIDOR
+            </span>
+            <strong id="cardAssignedGate" style="font-size: 0.88rem; color: #fff;">Exit Gate A (North
+              Promenade)</strong>
+          </div>
+
+          <!-- Live Reverse Countdown Timer Box -->
+          <div id="cardCountdownContainer"
+            style="background: rgba(0, 255, 198, 0.08); border: 1.5px solid rgba(0, 255, 198, 0.3); border-radius: 8px; padding: 0.65rem 0.85rem; margin-top: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem;">
+              <span style="font-size: 0.68rem; text-transform: uppercase; color: var(--teal); font-weight: 800;">
+                ⏱️ EVENT COUNTDOWN
+              </span>
+              <span id="countdownStatusBadge" class="badge badge-teal"
+                style="font-size: 0.65rem; padding: 0.15rem 0.45rem;">
+                Ready for Entry
+              </span>
+            </div>
+            <div id="cardCountdownTimer"
+              style="font-size: 1.35rem; font-weight: 900; font-family: monospace; color: #fff; letter-spacing: 0.04em;">
+              --:--:--
+            </div>
+            <div id="cardCountdownNotice" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Countdown begins once admitted at Gate Turnstile.
+            </div>
+            <div
+              style="background: rgba(255,255,255,0.1); height: 5px; border-radius: 3px; overflow: hidden; margin-top: 0.4rem;">
+              <div id="cardCountdownBar"
+                style="background: var(--teal); height: 100%; width: 100%; transition: width 1s linear;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Real Optical Camera-Scannable QR Code (>=220px, ecc=M, margin=4, black on white) -->
+        <div
+          style="text-align: center; background: #fff; padding: 0.75rem; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); align-self: start;">
+          <div id="cardQrCodeContainer"
+            style="width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; position: relative; background: #fff;">
+            <canvas id="cardQrCanvas" width="220" height="220"
+              style="display: none; width: 220px; height: 220px;"></canvas>
+            <img id="cardQrImg" src="" alt="Pass QR Code"
+              style="width: 220px; height: 220px; display: block; border-radius: 0; object-fit: contain; image-rendering: pixelated;">
+          </div>
+          <span style="font-size: 0.75rem; color: #000; font-weight: 800; display: block; margin-top: 0.4rem; letter-spacing: 0.04em;">SCAN AT GATE</span>
+        </div>
+
+      </div>
+
+      <!-- Accompanying Members list (if any) -->
+      <div id="cardMembersSection"
+        style="display: none; padding: 0.75rem 1.25rem; background: rgba(0,0,0,0.2); border-top: 1px solid var(--glass-border); font-size: 0.78rem;">
+        <span
+          style="color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.35rem;">
+          Accompanying Family / Group Members:
+        </span>
+        <div id="cardMembersList" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
+      </div>
+
+      <!-- Action Buttons Toolbar -->
+      <div
+        style="padding: 1rem 1.25rem; background: rgba(0,0,0,0.3); border-top: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;">
+        <button type="button" onclick="downloadVisitorCardImage()" class="btn btn-primary"
+          style="font-size: 0.82rem; padding: 0.5rem 1rem;">
+          <span>📱</span> Download Pass Image (PNG)
+        </button>
+        <button type="button" onclick="window.print()" class="btn btn-navy"
+          style="font-size: 0.82rem; padding: 0.5rem 1rem;">
+          <span>🖨️</span> Print / Save PDF
+        </button>
+        <button type="button" onclick="closeInstantCard()" class="btn btn-outline"
+          style="font-size: 0.82rem; padding: 0.5rem 0.85rem;">
+          ✕ Register Another
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 3: STREAMLINED VISITOR REGISTRATION FORM
+       (Single Clean Form · 30-Second Completion · No Unnecessary Steps)
+  ══════════════════════════════════════════════════════════ -->
+  <section id="registrationSection" style="scroll-margin-top: 3.5rem; margin-bottom: 3rem;">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <span class="badge badge-teal" style="font-size: 0.72rem; padding: 0.2rem 0.65rem; margin-bottom: 0.4rem;">
+        ⚡ Instant Pass Issuance
+      </span>
+      <h2 style="font-size: 1.55rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.01em;">
+        Easy Visitor Registration
+      </h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 480px; margin: 0.25rem auto 0;">
+        Fill in your basic details below to receive your digital ID card with QR access instantly.
+      </p>
+    </div>
+
+    <!-- Registration Card Form -->
+    <div class="card"
+      style="max-width: 720px; margin: 0 auto; border: 1px solid rgba(0,255,198,0.22); padding: 1.75rem 1.5rem; box-shadow: var(--shadow-card);">
+
+      <!-- Capacity Alert Notice if Full -->
+      <div id="capacityFullAlert"
+        style="display: none; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); border-radius: var(--radius-md); padding: 0.85rem 1rem; margin-bottom: 1.25rem; text-align: center; color: #FCA5A5; font-size: 0.85rem;">
+        🚫 <strong>Venue Capacity Full:</strong> Maximum permitted registrations reached. Online registrations are
+        temporarily closed.
+      </div>
+
+      <!-- Quick Tips Notice -->
+      <div
+        style="background: rgba(0,255,198,0.05); border: 1px solid rgba(0,255,198,0.2); border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.82rem; color: var(--text-primary);">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span>⏱️</span>
+          <span>Takes only <strong>30–60 seconds</strong>. Free registration.</span>
+        </div>
+        <span class="badge badge-teal" style="font-size: 0.68rem; padding: 0.15rem 0.5rem;">Instant QR Pass</span>
+      </div>
+
+      <form id="publicRegisterForm" action="pass.html" method="POST"
+        onsubmit="return handlePublicRegister(event)">
+        <input type="hidden" name="language" value="en">
+
+        <!-- Full Name & Mobile Number (2-Column Grid) -->
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.15rem;">
+
+          <!-- Full Name -->
+          <div class="form-group" style="margin: 0;">
+            <label for="primary_name" class="form-label" style="font-weight: 700; color: #fff; font-size: 0.88rem;">
+              Full Name <span class="required" style="color: var(--teal);">*</span>
+            </label>
+            <div style="position: relative;">
+              <input type="text" id="primary_name" name="primary_name" class="form-control"
+                placeholder="e.g. Rajesh Kumar" required maxlength="80" autocomplete="name"
+                style="padding-left: 2.3rem;">
+              <span
+                style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.95rem; color: var(--text-muted);">👤</span>
+            </div>
+            <span class="helper-text" id="nameError"
+              style="display:none; color: var(--red); font-size: 0.76rem; margin-top: 0.25rem;">Please enter your full
+              name.</span>
+          </div>
+
+          <!-- Mobile Number -->
+          <div class="form-group" style="margin: 0;">
+            <label for="mobile" class="form-label" style="font-weight: 700; color: #fff; font-size: 0.88rem;">
+              Mobile Number (10 Digits) <span class="required" style="color: var(--teal);">*</span>
+            </label>
+            <div style="position: relative;">
+              <input type="tel" id="mobile" name="mobile" class="form-control" placeholder="e.g. 9876543210" required
+                maxlength="10" pattern="[0-9]{10}" autocomplete="tel"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+                style="padding-left: 2.3rem; font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;">
+              <span
+                style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.95rem; color: var(--text-muted);">📱</span>
+            </div>
+            <span class="helper-text" id="mobileError"
+              style="display:none; color: var(--red); font-size: 0.76rem; margin-top: 0.25rem;">Enter a valid 10-digit
+              mobile number.</span>
+          </div>
+
+        </div>
+
+        <!-- Age & Number of People (2-Column Grid) -->
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.15rem;">
+
+          <!-- Age -->
+          <div class="form-group" style="margin: 0;">
+            <label for="age" class="form-label" style="font-weight: 700; color: #fff; font-size: 0.88rem;">
+              Age (Years) <span class="required" style="color: var(--teal);">*</span>
+            </label>
+            <input type="number" id="age" name="age" class="form-control" placeholder="e.g. 28" required min="1"
+              max="120">
+            <span class="helper-text" id="ageError"
+              style="display:none; color: var(--red); font-size: 0.76rem; margin-top: 0.25rem;">Please enter a valid age
+              (1-120).</span>
+          </div>
+
+          <!-- Number of People -->
+          <div class="form-group" style="margin: 0;">
+            <label for="group_count" class="form-label" style="font-weight: 700; color: #fff; font-size: 0.88rem;">
+              Number of People <span class="required" style="color: var(--teal);">*</span>
+            </label>
+            <select id="group_count" name="group_count" class="form-control"
+              onchange="handleGroupCountChange(this.value)">
+              <option value="1" selected>1 Person (Solo Entry)</option>
+              <option value="2">2 Persons (Pair)</option>
+              <option value="3">3 Persons (Small Family / Group)</option>
+              <option value="4">4 Persons (Family Group)</option>
+              <option value="5">5 Persons</option>
+              <option value="6">6 Persons</option>
+              <option value="8">8 Persons (Large Group)</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Optional City / Home Address -->
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="address" class="form-label"
+            style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
+            <span style="font-weight: 700; color: #fff;">City / Address</span>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">Optional</span>
+          </label>
+          <input type="text" id="address" name="address" class="form-control"
+            placeholder="e.g. Civil Lines, Bhopal (Optional)" maxlength="150">
+        </div>
+
+        <!-- Optional Family / Group Members Section -->
+        <div id="familyMembersSection"
+          style="display: none; background: rgba(0,0,0,0.3); border: 1px dashed var(--glass-border); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <div>
+              <strong style="color: var(--teal); font-size: 0.85rem;">👥 Additional Group Members (Optional)</strong>
+              <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0.1rem 0 0;">Add names and ages of
+                accompanying family members.</p>
+            </div>
+            <button type="button" onclick="addFamilyMemberRow()" class="btn btn-outline"
+              style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+              + Add Member
+            </button>
+          </div>
+          <div id="familyMembersContainer" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="text-align: center; margin-top: 1rem;">
+          <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-lg"
+            style="width: 100%; max-width: 420px; font-weight: 800; font-size: 1rem; padding: 0.8rem 1.5rem; box-shadow: 0 4px 20px rgba(0,255,198,0.25);">
+            <span>🎟️</span> <span id="registerSubmitText">Register &amp; Generate Digital ID Card</span>
+          </button>
+          <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">
+            Instant issuance · Protected with HMAC-SHA256 digital signature
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 4: CHECK MY PASS (Self-Service Lookup)
+       (Publicly visible on Home)
+  ══════════════════════════════════════════════════════════ -->
+  <section id="checkPassSection"
+    style="scroll-margin-top: 3.5rem; margin-bottom: 2.5rem; background: rgba(15,23,42,0.6); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 1.75rem 1.25rem;">
+    <div style="text-align: center; margin-bottom: 1.25rem;">
+      <span class="badge badge-teal" style="font-size: 0.72rem; padding: 0.2rem 0.65rem; margin-bottom: 0.35rem;">Self
+        Service</span>
+      <h2 style="font-size: 1.45rem; font-weight: 800; color: #fff;">
+        Check My Registration Pass
+      </h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 480px; margin: 0 auto;">
+        Already registered? Enter your Registration ID or Code along with your registered 10-digit mobile number to view
+        and download your ID Card.
+      </p>
+    </div>
+
+    <div style="max-width: 520px; margin: 0 auto;">
+      <form id="checkPassForm" onsubmit="return handleCheckPass(event)">
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; margin-bottom: 1rem;">
+
+          <div>
+            <label for="lookup_code" class="form-label"
+              style="font-weight: 700; color: var(--teal); font-size: 0.82rem;">
+              Pass ID or Reg Code <span class="required">*</span>
+            </label>
+            <input type="text" id="lookup_code" class="form-control" placeholder="e.g. VG-VIS-10492 or REG-A1B2C3"
+              required style="text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;">
+          </div>
+
+          <div>
+            <label for="lookup_phone" class="form-label"
+              style="font-weight: 700; color: var(--teal); font-size: 0.82rem;">
+              Registered Mobile (10 Digits) <span class="required">*</span>
+            </label>
+            <input type="tel" id="lookup_phone" class="form-control" placeholder="e.g. 9876543210" required
+              maxlength="10" pattern="[0-9]{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+              style="font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;">
+          </div>
+
+        </div>
+
+        <button type="submit" id="checkPassBtn" class="btn btn-outline btn-block"
+          style="font-weight: 700; padding: 0.65rem;">
+          <span>🔍</span> Lookup &amp; Display My ID Card
+        </button>
+
+        <div id="checkPassError"
+          style="display: none; margin-top: 0.85rem; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-sm); color: #FCA5A5; padding: 0.6rem 0.85rem; font-size: 0.8rem; text-align: center;">
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 5: WHY REGISTER (HIDDEN BY DEFAULT · ADMIN TOGGLEABLE)
+  ══════════════════════════════════════════════════════════ -->
+  <section id="whyRegisterSection" class="admin-toggle-section" style="display: none; margin-bottom: 3rem;">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary);">
+        Why Register with VenueGuard?
+      </h3>
+      <p style="font-size: 0.84rem; color: var(--text-muted); max-width: 460px; margin: 0.25rem auto 0;">
+        Fast digital clearance and crowd safety built for an organized event experience.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+      <div class="card" style="padding: 1.25rem; text-align: center;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🛡️</div>
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Digital Visitor ID</h4>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Official pass with verified QR
+          code for turnstile scanning.</p>
+      </div>
+
+      <div class="card" style="padding: 1.25rem; text-align: center;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">👨‍👩‍👦</div>
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Family Pass</h4>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Register companions together under
+          one master digital pass.</p>
+      </div>
+
+      <div class="card" style="padding: 1.25rem; text-align: center;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚪</div>
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Designated Exits</h4>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Smart exit gate allocation
+          prevents congestion at departure.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 6: VENUE ARCHITECTURE & GATES (HIDDEN BY DEFAULT · ADMIN TOGGLEABLE)
+  ══════════════════════════════════════════════════════════ -->
+  <section id="venueArchitectureSection" class="admin-toggle-section" style="display: none; margin-bottom: 3rem;">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary);">
+        Venue Gates &amp; Safe Corridors
+      </h3>
+      <p style="font-size: 0.84rem; color: var(--text-muted); max-width: 480px; margin: 0.25rem auto 0;">
+        Single verified entry point and designated exit corridors ensure smooth visitor flow.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
+      <div class="card" style="border-top: 3px solid var(--teal); padding: 1.15rem;">
+        <span style="font-size: 0.7rem; text-transform: uppercase; color: var(--teal); font-weight: 800;">🚪
+          ENTRANCE</span>
+        <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0.2rem 0;">Gate 1 (Main Entrance)</h4>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Main entrance equipped with turnstile QR
+          verification.</p>
+      </div>
+      <div class="card" style="border-top: 3px solid #00ADB5; padding: 1.15rem;">
+        <span style="font-size: 0.7rem; text-transform: uppercase; color: #00ADB5; font-weight: 800;">🚶 EXIT A</span>
+        <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0.2rem 0;">Exit Gate A (North)</h4>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Leads toward Main Boulevard and North
+          Transit Plaza.</p>
+      </div>
+      <div class="card" style="border-top: 3px solid #3B82F6; padding: 1.15rem;">
+        <span style="font-size: 0.7rem; text-transform: uppercase; color: #3B82F6; font-weight: 800;">🚶 EXIT B</span>
+        <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0.2rem 0;">Exit Gate B (East)</h4>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Direct access to Metro Feeder Shuttle.
+        </p>
+      </div>
+      <div class="card" style="border-top: 3px solid #F59E0B; padding: 1.15rem;">
+        <span style="font-size: 0.7rem; text-transform: uppercase; color: #F59E0B; font-weight: 800;">🚶 EXIT C</span>
+        <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0.2rem 0;">Exit Gate C (South)</h4>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Connects to Parking Area B and Ring Road.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 7: SAFETY GUIDELINES (HIDDEN BY DEFAULT · ADMIN TOGGLEABLE)
+  ══════════════════════════════════════════════════════════ -->
+  <section id="safetyGuidelinesSection" class="admin-toggle-section"
+    style="display: none; background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem;">
+    <div style="text-align: center; margin-bottom: 1.25rem;">
+      <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-primary);">
+        🏥 Visitor Safety Guidelines
+      </h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0.2rem 0 0;">
+        Follow on-site guidance and security personnel directions at all times.
+      </p>
+    </div>
+
+    <div
+      style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; font-size: 0.82rem; color: var(--text-secondary);">
+      <div
+        style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem;">
+        <strong style="color: #4ADE80; display: block; margin-bottom: 0.25rem;">🚑 Medical Assistance</strong>
+        First-aid booths and paramedics are positioned at all designated exit corridors.
+      </div>
+      <div
+        style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem;">
+        <strong style="color: var(--teal); display: block; margin-bottom: 0.25rem;">🚶 Exit Discipline</strong>
+        Please depart through your assigned exit gate to maintain balanced crowd dispersion.
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     CLIENT-SIDE DYNAMIC LOGIC (Registration, Duplicate Check, QR Render, ID Card)
+══════════════════════════════════════════════════════════ -->
+<script>
+  let memberRowCounter = 0;
+
+  function handleGroupCountChange(val) {
+    const count = parseInt(val, 10);
+    const section = document.getElementById('familyMembersSection');
+    const container = document.getElementById('familyMembersContainer');
+
+    if (count > 1) {
+      section.style.display = 'block';
+      const needed = Math.min(count - 1, 6);
+      while (container.children.length < needed) {
+        addFamilyMemberRow();
+      }
+      while (container.children.length > needed) {
+        container.removeChild(container.lastChild);
+      }
+    } else {
+      section.style.display = 'none';
+      container.innerHTML = '';
+    }
+  }
+
+  function addFamilyMemberRow() {
+    const container = document.getElementById('familyMembersContainer');
+    document.getElementById('familyMembersSection').style.display = 'block';
+
+    memberRowCounter++;
+    const row = document.createElement('div');
+    row.id = `memberRow_${memberRowCounter}`;
+    row.style.cssText = 'display: grid; grid-template-columns: 2fr 1fr auto; gap: 0.5rem; align-items: center; background: rgba(255,255,255,0.02); padding: 0.4rem 0.6rem; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.07);';
+    row.innerHTML = `
+      <input type="text" name="member_name[]" class="form-control" placeholder="Member Full Name" required style="font-size: 0.82rem; padding: 0.35rem 0.6rem;">
+      <input type="number" name="member_age[]" class="form-control" placeholder="Age" min="1" max="120" required style="font-size: 0.82rem; padding: 0.35rem 0.6rem;">
+      <button type="button" onclick="removeFamilyMemberRow(${memberRowCounter})" class="btn btn-outline" style="padding: 0.3rem 0.55rem; color: #F87171; border-color: rgba(248,113,113,0.3); font-size: 0.75rem;" title="Remove Member">✕</button>
+    `;
+    container.appendChild(row);
+  }
+
+  function removeFamilyMemberRow(id) {
+    const row = document.getElementById(`memberRow_${id}`);
+    if (row) row.remove();
+    const container = document.getElementById('familyMembersContainer');
+    if (container.children.length === 0) {
+      document.getElementById('group_count').value = '1';
+      document.getElementById('familyMembersSection').style.display = 'none';
+    }
+  }
+
+  function handlePublicRegister(e) {
+    const name = document.getElementById('primary_name').value.trim();
+    const mobile = document.getElementById('mobile').value.trim();
+    const age = document.getElementById('age').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const groupCount = parseInt(document.getElementById('group_count').value, 10) || 1;
+
+    // Reset errors
+    document.getElementById('nameError').style.display = 'none';
+    document.getElementById('mobileError').style.display = 'none';
+    document.getElementById('ageError').style.display = 'none';
+
+    // 1. Validation
+    let hasError = false;
+    if (!name || name.length < 2) {
+      document.getElementById('nameError').style.display = 'block';
+      document.getElementById('primary_name').focus();
+      hasError = true;
+    }
+    if (!mobile || !/^[0-9]{10}$/.test(mobile)) {
+      document.getElementById('mobileError').style.display = 'block';
+      if (!hasError) document.getElementById('mobile').focus();
+      hasError = true;
+    }
+    const ageNum = parseInt(age, 10);
+    if (!age || isNaN(ageNum) || ageNum < 1 || ageNum > 120) {
+      document.getElementById('ageError').style.display = 'block';
+      if (!hasError) document.getElementById('age').focus();
+      hasError = true;
+    }
+
+    if (hasError) {
+      e.preventDefault();
+      return false;
+    }
+
+    // Accompanying members
+    const memberNames = Array.from(document.querySelectorAll('input[name="member_name[]"]')).map(el => el.value.trim());
+    const memberAges = Array.from(document.querySelectorAll('input[name="member_age[]"]')).map(el => parseInt(el.value, 10) || 0);
+    const members = [];
+    for (let i = 0; i < memberNames.length; i++) {
+      if (memberNames[i] && memberAges[i] > 0) {
+        members.push({ member_name: memberNames[i], member_age: memberAges[i] });
+      }
+    }
+
+    // Static mode intercept (localStorage based)
+    if (window.staticRegisterPass) {
+      e.preventDefault();
+      const res = window.staticRegisterPass({
+        primary_name: name,
+        mobile: mobile,
+        age: ageNum,
+        address: address,
+        group_count: Math.max(groupCount, 1 + members.length),
+        members: members
+      });
+
+      if (!res.success) {
+        alert(res.message || 'Registration could not be completed.');
+        return false;
+      }
+
+      // Render the newly created ID Card immediately on the page!
+      renderInstantIdCard(res.pass);
+      document.getElementById('publicRegisterForm').reset();
+      document.getElementById('familyMembersSection').style.display = 'none';
+      document.getElementById('familyMembersContainer').innerHTML = '';
+      return false;
+    }
+
+    // Flask Backend mode submission
+    return true;
+  }
+
+  function handleCheckPass(e) {
+    e.preventDefault();
+    const code = document.getElementById('lookup_code').value.trim().toUpperCase();
+    const phone = document.getElementById('lookup_phone').value.trim();
+    const errorBox = document.getElementById('checkPassError');
+    errorBox.style.display = 'none';
+
+    if (!code || !phone || phone.length !== 10) {
+      errorBox.textContent = 'Please enter a valid Registration ID and 10-digit mobile number.';
+      errorBox.style.display = 'block';
+      return false;
+    }
+
+    if (window.staticLookupPass) {
+      const res = window.staticLookupPass(code, phone);
+      if (!res.success) {
+        errorBox.textContent = res.message || 'No pass found with this ID and Mobile combination.';
+        errorBox.style.display = 'block';
+        return false;
+      }
+
+      // Display the pass
+      renderInstantIdCard(res.pass);
+      return false;
+    }
+
+    // Backend redirect
+    window.location.href = `/check-registration?reg_code=${encodeURIComponent(code)}&mobile=${encodeURIComponent(phone)}`;
+    return false;
+  }
+
+  function renderInstantIdCard(pass) {
+    if (document.getElementById('cardVisitorName')) document.getElementById('cardVisitorName').textContent = pass.primary_name;
+    if (document.getElementById('cardVisitorId')) document.getElementById('cardVisitorId').textContent = pass.visitor_id || pass.reg_code;
+    if (document.getElementById('cardRegCode')) document.getElementById('cardRegCode').textContent = pass.reg_code;
+    if (document.getElementById('cardGroupName')) document.getElementById('cardGroupName').textContent = pass.group_name || 'Group A';
+    if (document.getElementById('cardGroupSize')) document.getElementById('cardGroupSize').textContent = `${pass.group_count} ${pass.group_count === 1 ? 'Person (Solo)' : 'Persons'}`;
+    if (document.getElementById('cardAge')) document.getElementById('cardAge').textContent = `${pass.age} Yrs`;
+    if (document.getElementById('cardAssignedGate')) document.getElementById('cardAssignedGate').textContent = pass.assigned_gate || 'Exit Gate A (North Promenade)';
+
+    // Cache pass for offline access without internet
+    try { localStorage.setItem('vg_offline_pass', JSON.stringify(pass)); } catch(e){}
+
+    // Accompanying members
+    const membersSec = document.getElementById('cardMembersSection');
+    const membersList = document.getElementById('cardMembersList');
+    if (pass.members && pass.members.length > 0) {
+      membersList.innerHTML = pass.members.map(m => `
+        <span style="background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border); border-radius: 999px; padding: 0.15rem 0.55rem; color: #fff;">
+          👤 ${m.member_name} (${m.member_age}y)
+        </span>
+      `).join('');
+      membersSec.style.display = 'block';
+    } else {
+      membersSec.style.display = 'none';
+      membersList.innerHTML = '';
+    }
+
+    // Generate dynamic QR (ONLY short pass ID) and start countdown
+    const shortId = pass.visitor_id || pass.reg_code;
+    drawPassQr(shortId);
+    startVisitorCountdown(pass);
+
+    // Show section and scroll smoothly
+    const sec = document.getElementById('instantIdCardSection');
+    sec.style.display = 'block';
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Store current pass for image download
+    window._currentActivePass = pass;
+  }
+
+  function closeInstantCard() {
+    if (countdownInterval) clearInterval(countdownInterval);
+    document.getElementById('instantIdCardSection').style.display = 'none';
+    document.getElementById('registrationSection').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function drawPassQr(shortPassId) {
+    const cleanId = (shortPassId || '').trim();
+    const qrImg = document.getElementById('cardQrImg');
+    const canvas = document.getElementById('cardQrCanvas');
+
+    // Real optical camera-scannable QR: black on white, ecc=M, margin=4, >=220px, ONLY short pass ID
+    const realQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(cleanId)}&ecc=M&margin=4&color=0-0-0&bgcolor=255-255-255`;
+
+    if (qrImg) {
+      qrImg.src = realQrUrl;
+      qrImg.style.display = 'block';
+      qrImg.onerror = function () {
+        qrImg.style.display = 'none';
+        if (canvas) canvas.style.display = 'block';
+      };
+    }
+
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const size = 220;
+    canvas.width = size;
+    canvas.height = size;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#000000';
+    drawQrFinder(ctx, 15, 15, 45);
+    drawQrFinder(ctx, size - 60, 15, 45);
+    drawQrFinder(ctx, 15, size - 60, 45);
+  }
+
+  let countdownInterval = null;
+  function startVisitorCountdown(pass) {
+    if (countdownInterval) clearInterval(countdownInterval);
+
+    const timerEl = document.getElementById('cardCountdownTimer');
+    const badgeEl = document.getElementById('countdownStatusBadge');
+    const noticeEl = document.getElementById('cardCountdownNotice');
+    const barEl = document.getElementById('cardCountdownBar');
+
+    const cfg = (typeof getEventConfig === 'function') ? getEventConfig() : { event_end_time: '2026-11-25T22:00' };
+    const isAdmitted = pass.checked_in === 1;
+    const isExited = pass.checked_out === 1;
+
+    if (isExited) {
+      if (badgeEl) { badgeEl.textContent = 'Exited Venue'; badgeEl.className = 'badge badge-outline'; }
+      if (timerEl) { timerEl.textContent = '00:00:00'; timerEl.style.color = '#9CA3AF'; }
+      if (noticeEl) { noticeEl.textContent = 'You have departed the venue. Thank you for visiting!'; }
+      if (barEl) { barEl.style.width = '0%'; barEl.style.background = '#6B7280'; }
+      return;
+    }
+
+    if (!isAdmitted) {
+      if (badgeEl) { badgeEl.textContent = 'Ready for Entry'; badgeEl.className = 'badge badge-teal'; }
+      if (timerEl) { timerEl.textContent = '--:--:--'; timerEl.style.color = '#fff'; }
+      if (noticeEl) { noticeEl.textContent = 'Countdown to event end begins once admitted at Gate Turnstile.'; }
+      if (barEl) { barEl.style.width = '100%'; barEl.style.background = 'var(--teal)'; }
+      return;
+    }
+
+    // Fixed event end time countdown
+    let deadline;
+    if (cfg.event_end_time) {
+      deadline = new Date(cfg.event_end_time).getTime();
+    } else {
+      const entryTime = pass.checked_in_at ? new Date(pass.checked_in_at.replace(' ', 'T')).getTime() : Date.now();
+      deadline = entryTime + 2 * 3600 * 1000;
+    }
+
+    if (badgeEl) { badgeEl.textContent = 'Active Inside Venue'; badgeEl.className = 'badge badge-teal'; }
+
+    function updateTick() {
+      const now = Date.now();
+      const remainingSec = Math.max(0, Math.floor((deadline - now) / 1000));
+
+      const h = Math.floor(remainingSec / 3600);
+      const m = Math.floor((remainingSec % 3600) / 60);
+      const s = remainingSec % 60;
+      const display = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+      if (timerEl) {
+        timerEl.textContent = display;
+        timerEl.style.color = remainingSec < 900 ? '#EF4444' : '#FFFFFF';
+      }
+
+      if (remainingSec === 0) {
+        if (timerEl) { timerEl.textContent = '00:00:00'; timerEl.style.color = '#EF4444'; }
+        if (badgeEl) { badgeEl.textContent = 'Event Ended'; badgeEl.className = 'badge badge-danger'; }
+        if (noticeEl) { noticeEl.innerHTML = '<strong style="color: #EF4444; font-size: 0.85rem;">Event ended, please exit</strong>'; }
+        if (barEl) { barEl.style.width = '0%'; barEl.style.background = '#EF4444'; }
+        clearInterval(countdownInterval);
+        return;
+      }
+
+      const totalSpan = 4 * 3600;
+      const pct = Math.max(0, Math.min(100, (remainingSec / totalSpan) * 100));
+      if (barEl) {
+        barEl.style.width = `${pct}%`;
+        barEl.style.background = remainingSec < 900 ? '#EF4444' : 'var(--teal)';
+      }
+      if (noticeEl) {
+        const dObj = new Date(deadline);
+        const exitStr = dObj.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+        noticeEl.textContent = `Event ends at ${exitStr} · Remaining: ${display}`;
+      }
+    }
+
+    updateTick();
+    countdownInterval = setInterval(updateTick, 1000);
+  }
+
+  function drawQrFinder(ctx, x, y, size) {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + 5, y + 5, size - 10, size - 10);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(x + 10, y + 10, size - 20, size - 20);
+  }
+
+  function downloadVisitorCardImage() {
+    const pass = window._currentActivePass || { primary_name: 'Visitor', visitor_id: 'VG-VIS' };
+    const shortId = pass.visitor_id || pass.reg_code || 'VG-VIS';
+    const canvas = document.createElement('canvas');
+    canvas.width = 680;
+    canvas.height = 380;
+    const ctx = canvas.getContext('2d');
+
+    // Card Background
+    const grad = ctx.createLinearGradient(0, 0, 680, 380);
+    grad.addColorStop(0, '#0A1C35');
+    grad.addColorStop(1, '#040D18');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 680, 380);
+
+    // Border
+    ctx.strokeStyle = '#00FFC6';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, 676, 376);
+
+    // Top Stripe
+    ctx.fillStyle = '#00FFC6';
+    ctx.fillRect(0, 0, 680, 8);
+
+    // Title
+    ctx.fillStyle = '#00FFC6';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('VENUEGUARD OFFICIAL DIGITAL PASS', 30, 42);
+
+    // Visitor Name
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(pass.primary_name, 30, 82);
+
+    // ID Badges
+    ctx.fillStyle = '#94A8C5';
+    ctx.font = 'bold 13px monospace';
+    ctx.fillText(`PASS ID: ${shortId}   |   REF: ${pass.reg_code}`, 30, 118);
+
+    // Group & Gate
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillStyle = '#00FFC6';
+    ctx.fillText(`GROUP: ${pass.group_name || 'Group A'}   (${pass.group_count} Person${pass.group_count > 1 ? 's' : ''})`, 30, 160);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(`ASSIGNED EXIT: ${pass.assigned_gate || 'Exit Gate A'}`, 30, 195);
+
+    // QR Box on canvas (Black QR on solid white background)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(420, 40, 230, 230);
+
+    const qrImg = document.getElementById('cardQrImg');
+    const drawAndSave = (imgEl) => {
+      if (imgEl) {
+        try { ctx.drawImage(imgEl, 425, 45, 220, 220); } catch(e){}
+      }
+      ctx.fillStyle = '#00FFC6';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SCAN AT ENTRY / EXIT GATE', 535, 295);
+      ctx.textAlign = 'left';
+
+      const link = document.createElement('a');
+      link.download = `Pass_${shortId}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+
+    if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
+      drawAndSave(qrImg);
+    } else {
+      const tempImg = new Image();
+      tempImg.crossOrigin = 'anonymous';
+      tempImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shortId)}&ecc=M&margin=4&color=0-0-0&bgcolor=255-255-255`;
+      tempImg.onload = () => drawAndSave(tempImg);
+      tempImg.onerror = () => drawAndSave(null);
+    }
+  }
+</script>
+
+  </main>
+
+  <!-- ═══════════════════════ CLEAN VISITOR FOOTER ═══════════════════════ -->
+  <footer class="app-footer no-print"
+    style="background: rgba(4,13,24,0.98); border-top: 1px solid var(--glass-border); padding: 2.25rem 1.25rem 1.5rem; margin-top: 3.5rem;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+
+      <!-- Optional Extra Footer Links (Hidden by default, toggleable by Admin) -->
+      <div id="adminToggleFooterLinks" class="admin-toggle-section"
+        style="display: none; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+          <div>
+            <h4
+              style="font-size: 0.8rem; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-bottom: 0.65rem;">
+              Navigation</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.8rem; line-height: 2;">
+              <li><a href="index.html" style="color: var(--text-secondary); text-decoration: none;">Home</a>
+              </li>
+              <li><a href="venue_info.html"
+                  style="color: var(--text-secondary); text-decoration: none;">Venue Information</a></li>
+              <li><a href="help_contact.html" style="color: var(--text-secondary); text-decoration: none;">Help
+                  &amp; First Aid</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4
+              style="font-size: 0.8rem; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-bottom: 0.65rem;">
+              Visitor Safety</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.8rem; line-height: 2;">
+              <li><a href="help_contact.html#emergency"
+                  style="color: var(--text-secondary); text-decoration: none;">Emergency Protocols</a></li>
+              <li><a href="help_contact.html#lostfound"
+                  style="color: var(--text-secondary); text-decoration: none;">Lost &amp; Found Assistance</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Footer Bar -->
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.78rem; color: var(--text-muted);">
+        <div>
+          &copy; 2026
+          <strong>VenueGuard</strong>. Smart Crowd Control Management System.
+        </div>
+
+        <!-- Discrete Staff Portals Links (For authorized staff only) -->
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <a href="guard_login.html"
+            style="color: var(--text-muted); text-decoration: none; font-size: 0.76rem; border: 1px solid rgba(255,255,255,0.08); padding: 0.25rem 0.6rem; border-radius: 4px;">
+            🛡️ Guard Terminal
+          </a>
+          <a href="login.html"
+            style="color: var(--text-muted); text-decoration: none; font-size: 0.76rem; border: 1px solid rgba(255,255,255,0.08); padding: 0.25rem 0.6rem; border-radius: 4px;">
+            ⚙️ Admin Portal
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚨 IN-APP EMERGENCY SOS ALERT BANNER (SMS-STYLE, SILENT)           -->
+  <!-- Visible ONLY when Admin triggers Emergency SOS                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div id="smsEmergencyToast" class="no-print" onclick="openGroupEmergencyView()"
+    style="display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 580px; z-index: 999998; background: #991B1B; border: 2px solid #EF4444; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 25px rgba(239,68,68,0.5); cursor: pointer; padding: 0.85rem 1rem; color: #fff; animation: smsSlideDown 0.35s ease-out;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+      <div style="display: flex; align-items: center; gap: 0.45rem;">
+        <span style="font-size: 1.15rem;">🚨</span>
+        <strong style="font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; color: #FEE2E2;">
+          EMERGENCY ADVISORY
+        </strong>
+      </div>
+      <span style="font-size: 0.7rem; color: #FCA5A5; background: rgba(0,0,0,0.3); padding: 0.15rem 0.5rem; border-radius: 10px;">
+        Tap to Open Exit Route
+      </span>
+    </div>
+    <div style="font-size: 0.92rem; font-weight: 800; color: #FFFFFF; line-height: 1.35;">
+      Emergency: tap to see your safe exit
+    </div>
+    <div id="smsToastAdminMsg" style="font-size: 0.78rem; color: #FEE2E2; margin-top: 0.2rem; display: none;"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚪 FULL-SCREEN GROUP EMERGENCY EXIT PAGE (SILENT, GROUP-SPECIFIC)   -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div id="groupEmergencyModal" class="no-print" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(10, 4, 4, 0.98); backdrop-filter: blur(14px); overflow-y: auto; color: #fff; padding: 1.25rem 1rem; font-family: 'Inter', -apple-system, sans-serif; box-sizing: border-box;">
+    
+    <div style="max-width: 620px; margin: 0 auto; background: #160808; border: 2.5px solid #EF4444; border-radius: 16px; box-shadow: 0 0 50px rgba(239, 68, 68, 0.4), 0 20px 40px rgba(0,0,0,0.9); overflow: hidden;">
+      
+      <!-- Top Title Bar -->
+      <div style="background: #991B1B; padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid rgba(255,255,255,0.15);">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span style="font-size: 1.5rem;">🚨</span>
+          <div>
+            <h2 style="margin: 0; font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; color: #fff; text-transform: uppercase;">
+              EMERGENCY SAFE EXIT GUIDANCE
+            </h2>
+            <span style="font-size: 0.72rem; color: #FEE2E2; font-weight: 600;">
+              सुरक्षित निकास निर्देश · GROUP-SPECIFIC EVACUATION
+            </span>
+          </div>
+        </div>
+        <button type="button" onclick="closeGroupEmergencyView()" style="background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+          ✕
+        </button>
+      </div>
+
+      <!-- Main Group-Specific Body -->
+      <div style="padding: 1.25rem;">
+
+        <!-- Admin Advisory Message (if any) -->
+        <div id="emAdminNoteBox" style="display: none; background: rgba(220, 38, 38, 0.2); border: 1.5px solid #EF4444; border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.15rem;">
+          <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #FCA5A5; font-weight: 800; display: block; margin-bottom: 0.2rem;">
+            📢 ADMIN BROADCAST ADVISORY:
+          </span>
+          <div id="emAdminNoteText" style="font-size: 0.88rem; color: #FFFFFF; font-weight: 600;"></div>
+        </div>
+
+        <!-- Assigned Group & Direction Arrow Card -->
+        <div style="background: linear-gradient(135deg, rgba(0, 255, 198, 0.08), rgba(59, 130, 246, 0.08)); border: 2px solid var(--teal, #00FFC6); border-radius: 12px; padding: 1.15rem 1rem; margin-bottom: 1.15rem; text-align: center;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal, #00FFC6); font-weight: 800;">
+              YOUR ASSIGNED EVACUATION GROUP
+            </span>
+            <span id="emUserGroupBadge" class="badge badge-teal" style="font-size: 0.82rem; font-weight: 800; padding: 0.25rem 0.65rem;">
+              GROUP A
+            </span>
+          </div>
+
+          <!-- Direction Arrow -->
+          <div id="emDirectionArrow" style="font-size: 1.8rem; font-weight: 900; color: #FDE047; margin: 0.4rem 0;">
+            ⬆️ Turn Left -> North Promenade
+          </div>
+
+          <!-- Assigned Safe Exit Gate -->
+          <div style="background: #064E3B; border: 2px solid #10B981; border-radius: 10px; padding: 0.85rem; margin-top: 0.6rem;">
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: #6EE7B7; font-weight: 800; display: block;">
+              PROCEED CALMLY TO ASSIGNED GATE:
+            </span>
+            <strong id="emAssignedGateName" style="font-size: 1.35rem; color: #FFFFFF; display: block; margin-top: 0.2rem;">
+              Exit Gate A (North Promenade)
+            </strong>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Route Steps -->
+        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 1rem; margin-bottom: 1.15rem;">
+          <h4 style="margin: 0 0 0.5rem 0; font-size: 0.84rem; color: #FCD34D; font-weight: 800; text-transform: uppercase; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🚶</span> STEP-BY-STEP EVACUATION ROUTE:
+          </h4>
+          <div id="emStepByStepRoute" style="font-size: 0.88rem; line-height: 1.6; color: #F3F4F6;">
+            1. Follow green floor illuminated signs towards North Corridor.<br>
+            2. Keep steady pace, do not push or run.<br>
+            3. Security personnel at Gate A are clearing the open transit ground.
+          </div>
+          <!-- Optional Map Image -->
+          <div id="emMapContainer" style="display: none; margin-top: 0.75rem; text-align: center;">
+            <img id="emMapImg" src="" alt="Exit Route Map" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--glass-border);">
+          </div>
+        </div>
+
+        <!-- Built-in Assistant: "How do I get out?" + Manual Read Aloud Button -->
+        <div style="background: rgba(0, 0, 0, 0.4); border-left: 4px solid #3B82F6; padding: 0.85rem 1rem; border-radius: 6px; margin-bottom: 1.15rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.4rem;">
+            <strong style="color: #60A5FA; font-size: 0.84rem;">
+              💬 Assistant: "How do I get out? / बाहर कैसे निकलें?"
+            </strong>
+            <button type="button" id="emReadAloudBtn" onclick="readAloudEvacuationGuidance()"
+              style="background: rgba(59,130,246,0.25); border: 1.5px solid #3B82F6; color: #93C5FD; border-radius: 16px; padding: 0.25rem 0.65rem; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+              <span>🔊</span> <span id="emReadAloudText">Read Aloud / बोलकर सुनें</span>
+            </button>
+          </div>
+          <div id="emAssistantSpeechText" style="font-size: 0.82rem; line-height: 1.55; color: #E5E7EB;">
+            Stay calm and walk at a steady pace. Follow the green exit signs towards your assigned gate. Keep children with you. Staff along the corridor are ready to assist.<br>
+            शांत रहें और धीरे-धीरे आगे बढ़ें। अपने निर्धारित गेट की ओर लगे हरे आपातकालीन संकेतों का पालन करें।
+          </div>
+        </div>
+
+        <!-- "I'm Safe" Button -->
+        <div style="margin-bottom: 1rem;">
+          <button type="button" id="emImSafeBtn" onclick="handleMarkImSafe()"
+            style="width: 100%; background: #059669; color: #fff; border: 2px solid #34D399; border-radius: 10px; padding: 0.85rem 1rem; font-size: 1rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 15px rgba(5,150,105,0.35);">
+            <span>🛡️</span> <span id="emImSafeText">I'm Safe / मैं सुरक्षित हूँ</span>
+          </button>
+          <span style="font-size: 0.72rem; color: var(--text-muted); text-align: center; display: block; margin-top: 0.35rem;">
+            Tapping "I'm Safe" updates event command center headcount so rescue teams know you have cleared the area safely.
+          </span>
+        </div>
+
+        <!-- Emergency Helplines -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.85rem;">
+          <a href="tel:112" style="background: #DC2626; color: #fff; padding: 0.65rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+            📞 Police SOS (112)
+          </a>
+          <a href="tel:108" style="background: #2563EB; color: #fff; padding: 0.65rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+            🚑 Ambulance (108)
+          </a>
+        </div>
+
+        <!-- Close / Minimize -->
+        <button type="button" onclick="closeGroupEmergencyView()" style="width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #9CA3AF; padding: 0.45rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">
+          Minimize &amp; Return to Pass View
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes smsSlideDown {
+      0% { opacity: 0; transform: translate(-50%, -20px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚨 SILENT EMERGENCY CONTROLLER & REAL-TIME LISTENER                 -->
+  <!-- Zero Audio / Zero Siren / Zero Autoplay                            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <script>
+    (function() {
+      'use strict';
+
+      let isEmergencyActive = false;
+      let currentEmergencyData = null;
+
+      // 1. Core polling / listener (checks localStorage and/or backend API)
+      function syncEmergencyStatus() {
+        // Path A: Static mode (GitHub Pages)
+        if (typeof window.staticGetEmergencyState === 'function') {
+          const st = window.staticGetEmergencyState();
+          const active = !!(st && st.is_emergency);
+          handleEmergencyStateChange(active, st);
+          return;
+        }
+
+        // Path B: Flask backend mode
+        if (window.IS_FLASK_BACKEND) {
+          fetch('/api/emergency/status', { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => {
+              const active = !!(data && data.is_emergency);
+              handleEmergencyStateChange(active, data);
+            })
+            .catch(() => {});
+        }
+      }
+
+      function handleEmergencyStateChange(active, data) {
+        currentEmergencyData = data || {};
+        const toast = document.getElementById('smsEmergencyToast');
+        const modal = document.getElementById('groupEmergencyModal');
+
+        if (active) {
+          isEmergencyActive = true;
+          // Show SMS-style toast
+          if (toast) {
+            toast.style.display = 'block';
+            const noteEl = document.getElementById('smsToastAdminMsg');
+            if (noteEl) {
+              if (data.message || data.reason) {
+                noteEl.textContent = data.message || data.reason;
+                noteEl.style.display = 'block';
+              } else {
+                noteEl.style.display = 'none';
+              }
+            }
+          }
+        } else {
+          isEmergencyActive = false;
+          // Hide both toast and full-screen view
+          if (toast) toast.style.display = 'none';
+          if (modal) modal.style.display = 'none';
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        }
+      }
+
+      // 2. Open Group-Specific Emergency View
+      window.openGroupEmergencyView = function() {
+        const modal = document.getElementById('groupEmergencyModal');
+        if (!modal) return;
+
+        // Detect user's group
+        let userGroup = 'Group A';
+        let userGate = 'Exit Gate A (North Promenade)';
+        let routeSteps = 'Turn Left into North Corridor. Follow green exit signs directly to Gate A.';
+        let directionArrow = '⬆️ Turn Left -> North Promenade';
+        let mapImage = '';
+
+        // Check active pass in session or localStorage
+        let myPass = null;
+        try {
+          myPass = JSON.parse(sessionStorage.getItem('vg_active_pass') || localStorage.getItem('vg_offline_pass') || 'null');
+        } catch(e) {}
+
+        if (myPass && myPass.assigned_group) {
+          userGroup = myPass.assigned_group;
+          userGate = myPass.assigned_gate || userGate;
+        }
+
+        // Get group configuration set by Admin
+        if (typeof window.staticGetGroups === 'function') {
+          const groups = window.staticGetGroups();
+          const found = groups.find(g => g.name === userGroup || g.id === userGroup);
+          if (found) {
+            userGate = found.gate || userGate;
+            routeSteps = found.route_steps || routeSteps;
+            directionArrow = found.direction_arrow || directionArrow;
+            mapImage = found.map_image || '';
+          }
+        }
+
+        // Render details into modal
+        const groupBadge = document.getElementById('emUserGroupBadge');
+        const gateName = document.getElementById('emAssignedGateName');
+        const arrowEl = document.getElementById('emDirectionArrow');
+        const stepsEl = document.getElementById('emStepByStepRoute');
+        const adminBox = document.getElementById('emAdminNoteBox');
+        const adminText = document.getElementById('emAdminNoteText');
+        const speechText = document.getElementById('emAssistantSpeechText');
+
+        if (groupBadge) groupBadge.textContent = userGroup;
+        if (gateName) gateName.textContent = userGate;
+        if (arrowEl) arrowEl.textContent = directionArrow;
+        if (stepsEl) stepsEl.innerHTML = routeSteps.replace(/\n/g, '<br>');
+
+        const adminMsg = currentEmergencyData ? (currentEmergencyData.message || currentEmergencyData.reason) : '';
+        if (adminBox && adminText) {
+          if (adminMsg) {
+            adminText.textContent = adminMsg;
+            adminBox.style.display = 'block';
+          } else {
+            adminBox.style.display = 'none';
+          }
+        }
+
+        if (speechText) {
+          speechText.innerHTML = `Please stay calm and walk at a steady pace. Follow the green emergency signs directly to your assigned <strong>${userGate}</strong>. Keep children and elderly with you.<br>शांत रहें और धीरे-धीरे आगे बढ़ें। अपने निर्धारित <strong>${userGate}</strong> की ओर लगे हरे आपातकालीन संकेतों का पालन करें।`;
+        }
+
+        // Check if user already marked safe
+        const safeBtn = document.getElementById('emImSafeBtn');
+        const safeText = document.getElementById('emImSafeText');
+        const isSafe = localStorage.getItem('vg_user_safe') === 'true';
+        if (safeBtn && safeText) {
+          if (isSafe) {
+            safeBtn.style.background = '#065F46';
+            safeBtn.style.borderColor = '#10B981';
+            safeText.textContent = '✅ You are marked SAFE';
+          } else {
+            safeBtn.style.background = '#059669';
+            safeBtn.style.borderColor = '#34D399';
+            safeText.textContent = "I'm Safe / मैं सुरक्षित हूँ";
+          }
+        }
+
+        modal.style.display = 'block';
+      };
+
+      window.closeGroupEmergencyView = function() {
+        const modal = document.getElementById('groupEmergencyModal');
+        if (modal) modal.style.display = 'none';
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      };
+
+      // 3. User-triggered Read Aloud (VOICE ONLY ON USER TAP — NEVER AUTOMATIC)
+      window.readAloudEvacuationGuidance = function() {
+        if (!('speechSynthesis' in window)) {
+          alert('Text-to-speech is not supported on this browser.');
+          return;
+        }
+
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          const btnText = document.getElementById('emReadAloudText');
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+          return;
+        }
+
+        const gateName = document.getElementById('emAssignedGateName')?.textContent || 'designated exit gate';
+        const textToSpeak = `Emergency evacuation guidance. Please remain calm. Proceed calmly to ${gateName}. Do not run. Security staff are ready to guide you.`;
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+
+        const btnText = document.getElementById('emReadAloudText');
+        if (btnText) btnText.textContent = '⏹ Stop Voice';
+
+        utterance.onend = function() {
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+        };
+        utterance.onerror = function() {
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+        };
+
+        window.speechSynthesis.speak(utterance);
+      };
+
+      // 4. "I'm Safe" User Button Handler
+      window.handleMarkImSafe = function() {
+        let passId = 'ANON';
+        try {
+          const myPass = JSON.parse(sessionStorage.getItem('vg_active_pass') || localStorage.getItem('vg_offline_pass') || '{}');
+          passId = myPass.visitor_id || myPass.reg_code || 'ANON';
+        } catch(e) {}
+
+        if (typeof window.staticReportSafe === 'function') {
+          window.staticReportSafe(passId);
+        } else {
+          localStorage.setItem('vg_user_safe', 'true');
+        }
+
+        const safeBtn = document.getElementById('emImSafeBtn');
+        const safeText = document.getElementById('emImSafeText');
+        if (safeBtn && safeText) {
+          safeBtn.style.background = '#065F46';
+          safeBtn.style.borderColor = '#10B981';
+          safeText.textContent = '✅ You are marked SAFE';
+        }
+        alert('✅ You have been marked SAFE. Please stay in the designated open assembly ground.');
+      };
+
+      // 5. Polling intervals and storage listeners
+      setTimeout(syncEmergencyStatus, 600);
+      setInterval(syncEmergencyStatus, 2500);
+
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'vg_emergency_state') syncEmergencyStatus();
+      });
+      window.addEventListener('vg_emergency_changed', syncEmergencyStatus);
+
+    })();
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check Registration Pass Status · VenueGuard</title>
+  <meta name="description"
+    content="VenueGuard — Professional crowd safety and event entry management system with digital QR verification and smart multi-gate routing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="static/style.css">
+  <script>
+    window.IS_FLASK_BACKEND = ("false" === "true");
+    window.IS_STATIC_BUILD = !window.IS_FLASK_BACKEND;
+  </script>
+  <script src="static/static-mode.js" defer></script>
+  
+</head>
+
+<body>
+
+  <!-- ═══════════════════════ EMERGENCY BROADCAST BANNER ═══════════════════════ -->
+  
+
+  <!-- ═══════════════════════ PUBLIC HEADER & NAVIGATION ═══════════════════════ -->
+  <header class="app-header no-print">
+    <div class="header-container"
+      style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem;">
+
+      <!-- Brand Logo & Title -->
+      <a href="index.html" class="brand-wrapper" title="VenueGuard Home"
+        style="display: flex; align-items: center; gap: 0.65rem; text-decoration: none;">
+        <div class="brand-logo-icon"
+          style="width: 38px; height: 38px; background: rgba(0,255,198,0.12); border: 1.5px solid rgba(0,255,198,0.3); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+          🛡️
+        </div>
+        <div>
+          <div class="brand-title"
+            style="display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; font-weight: 900; letter-spacing: -0.01em; color: #fff;">
+            VENUEGUARD
+            <span id="staffRoleBadge" style="display: none;" class="badge badge-teal"></span>
+          </div>
+          <div class="brand-subtitle" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
+            Smart Crowd Management System
+          </div>
+        </div>
+      </a>
+
+      <!-- Public Navigation Menu (Clean & Visitor-Focused) -->
+      <nav class="header-actions" aria-label="Main Navigation"
+        style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+
+        <!-- Always Visible Links -->
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#registrationSection" class="nav-link">Register</a>
+        <a href="index.html#checkPassSection" class="nav-link">Check My Pass</a>
+
+        <!-- Admin Toggleable Public Links (Hidden by default, shown via Admin Toggle) -->
+        <span id="adminToggleNavLinks" class="admin-toggle-nav"
+          style="display: none; align-items: center; gap: 0.75rem;">
+          <a href="venue_info.html" class="nav-link">Venue &amp; Gates</a>
+          <a href="help_contact.html" class="nav-link">Help &amp; Safety</a>
+        </span>
+
+        <!-- Authenticated Staff Controls (Shown only if logged in) -->
+        <span id="authStaffNav" style="display: none; align-items: center; gap: 0.65rem;">
+          <a href="admin.html" id="navAdminDashboardLink" class="nav-link"
+            style="display: none; color: var(--teal); font-weight: 700;">⚙️ Dashboard</a>
+          <a href="verify_terminal.html" id="navGuardScannerLink" class="nav-link"
+            style="display: none; color: #60A5FA; font-weight: 700;">🛡️ Scanner</a>
+          <a href="#" onclick="handleStaffLogout(event)" class="nav-link"
+            style="color: var(--red); font-size: 0.8rem;">Logout</a>
+        </span>
+
+        <!-- Hindi Language Switcher (Hidden by default, toggleable by Admin) -->
+        <span id="adminToggleHindi" class="admin-toggle-nav" style="display: none;">
+          <button id="langToggleBtn" class="lang-toggle-btn" onclick="toggleLanguage()" title="Switch Language"
+            style="font-size: 0.76rem; padding: 0.3rem 0.65rem;">
+            🌐 <span id="langBtnText">हिंदी</span>
+          </button>
+        </span>
+
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════ FLASH NOTIFICATIONS ═══════════════════════ -->
+  
+  
+  
+
+  <!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+  <main class="main-wrapper" style="min-height: calc(100vh - 220px);">
+    
+<div style="max-width: 680px; margin: 2rem auto 4rem; padding: 0 1rem;">
+
+  <div style="text-align: center; margin-bottom: 2rem;">
+    <div style="font-size: 2.8rem; margin-bottom: 0.5rem;">🔍</div>
+    <h1 style="font-size: 1.65rem; font-weight: 800; color: #fff; margin-bottom: 0.4rem;">
+      Check Registration &amp; Digital Pass
+    </h1>
+    <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; max-width: 500px; margin: 0 auto;">
+      Lookup your official digital pass, group headcount, and assigned exit gate using your Registration ID and
+      registered mobile number.
+    </p>
+  </div>
+
+  <!-- Lookup Form Card -->
+  <div class="card"
+    style="border: 1px solid rgba(0,255,198,0.22); box-shadow: var(--shadow-card); padding: 1.75rem 1.5rem; margin-bottom: 2rem;">
+    <form id="checkPassStandaloneForm" onsubmit="return handleStandaloneLookup(event)">
+
+      <!-- Pass ID / Reg Code Input -->
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label for="lookup_standalone_code" class="form-label"
+          style="font-weight: 700; color: var(--teal); font-size: 0.88rem;">
+          Visitor ID or Registration Code <span class="required">*</span>
+        </label>
+        <input type="text" id="lookup_standalone_code" class="form-control"
+          placeholder="e.g. VG-VIS-10492 or REG-A1B2C3" required
+          style="text-transform: uppercase; font-size: 1rem; letter-spacing: 0.08em; font-weight: 700; font-family: 'JetBrains Mono', monospace;"
+          autocomplete="off">
+        <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.3rem; display: block;">
+          The unique ID code generated when you registered.
+        </span>
+      </div>
+
+      <!-- Mobile Number Input -->
+      <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label for="lookup_standalone_mobile" class="form-label"
+          style="font-weight: 700; color: var(--teal); font-size: 0.88rem;">
+          Registered 10-Digit Mobile Number <span class="required">*</span>
+        </label>
+        <input type="tel" id="lookup_standalone_mobile" class="form-control" placeholder="e.g. 9876543210" required
+          maxlength="10" pattern="[0-9]{10}"
+          style="font-size: 1rem; letter-spacing: 0.06em; font-family: 'JetBrains Mono', monospace;"
+          oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="tel">
+        <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.3rem; display: block;">
+          Privacy protection: Mobile number must match the registration record.
+        </span>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="font-weight: 800;">
+        <span>🔍</span> Verify &amp; Display Entry Pass
+      </button>
+
+      <div id="standaloneErrorBox"
+        style="display: none; margin-top: 1rem; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-sm); color: #FCA5A5; padding: 0.75rem; font-size: 0.82rem; text-align: center;">
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Found Pass Result Display -->
+  <div id="standaloneCardResult" style="display: none;">
+    <!-- Same clean ID Card badge rendered dynamically -->
+    <div class="card"
+      style="background: linear-gradient(145deg, #0A1C35, #040D18); border: 2px solid rgba(0,255,198,0.35); border-radius: var(--radius-lg); padding: 1.5rem; position: relative; overflow: hidden;">
+
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.75rem;">
+        <span class="badge badge-teal" style="font-size: 0.75rem; font-weight: 800;">OFFICIAL VISITOR PASS</span>
+        <span id="standaloneStatusBadge" class="badge"
+          style="background: #00FFC6; color: #040D18; font-size: 0.75rem; font-weight: 800;">VALID</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+        <div>
+          <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">VISITOR NAME</span>
+          <h2 id="standaloneVisName" style="font-size: 1.4rem; font-weight: 900; color: #fff; margin: 0.1rem 0 0.3rem;">
+          </h2>
+          <div style="font-size: 0.8rem; color: var(--teal); font-family: monospace;">
+            ID: <span id="standaloneVisId"></span> · REF: <span id="standaloneRegCode"></span>
+          </div>
+          <div style="font-size: 0.82rem; color: #fff; margin-top: 0.5rem;">
+            Group Size: <strong id="standaloneGroupSize"></strong>
+          </div>
+          <div style="font-size: 0.82rem; color: var(--teal); margin-top: 0.25rem;">
+            Assigned Exit: <strong id="standaloneExitGate" style="color: #fff;"></strong>
+          </div>
+          <!-- Live Countdown Box in Standalone Pass -->
+          <div id="standaloneCountdownBox" style="margin-top: 0.6rem; background: rgba(0,255,198,0.08); border: 1px solid rgba(0,255,198,0.3); border-radius: 6px; padding: 0.4rem 0.65rem;">
+            <div style="font-size: 0.65rem; color: var(--teal); font-weight: 800; text-transform: uppercase;">⏱️ VENUE TIME REMAINING</div>
+            <div id="standaloneCountdownClock" style="font-size: 1.15rem; font-weight: 900; font-family: monospace; color: #fff;">--:--:--</div>
+          </div>
+        </div>
+
+        <div style="background: #fff; padding: 0.5rem; border-radius: 8px; text-align: center;">
+          <img id="standaloneRealQrImg" src="" style="width: 130px; height: 130px; display: block; border-radius: 4px;" alt="Real Optical QR">
+          <canvas id="standaloneQrCanvas" width="130" height="130" style="display: none;"></canvas>
+        </div>
+      </div>
+
+      <div
+        style="display: flex; gap: 0.5rem; justify-content: flex-end; border-top: 1px solid var(--glass-border); padding-top: 0.75rem;">
+        <button type="button" onclick="downloadStandaloneCardPng()" class="btn btn-primary"
+          style="font-size: 0.8rem; padding: 0.4rem 0.85rem;">
+          📱 Download PNG
+        </button>
+        <button type="button" onclick="window.print()" class="btn btn-navy"
+          style="font-size: 0.8rem; padding: 0.4rem 0.85rem;">
+          🖨️ Print
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="text-align: center; margin-top: 1.5rem;">
+    <a href="index.html" style="font-size: 0.82rem; color: var(--teal); text-decoration: none;">
+      ← Back to Home &amp; Registration
+    </a>
+  </div>
+
+</div>
+
+<script>
+  let activeFoundPass = null;
+
+  function handleStandaloneLookup(e) {
+    e.preventDefault();
+    const code = document.getElementById('lookup_standalone_code').value.trim().toUpperCase();
+    const phone = document.getElementById('lookup_standalone_mobile').value.trim();
+    const errBox = document.getElementById('standaloneErrorBox');
+    errBox.style.display = 'none';
+
+    if (!code || !phone || phone.length !== 10) {
+      errBox.textContent = 'Please enter both valid Pass ID / Code and 10-digit registered mobile number.';
+      errBox.style.display = 'block';
+      return false;
+    }
+
+    if (window.staticLookupPass) {
+      const res = window.staticLookupPass(code, phone);
+      if (!res.success) {
+        errBox.textContent = res.message || 'Pass not found. Please verify details.';
+        errBox.style.display = 'block';
+        return false;
+      }
+
+      displayFoundPass(res.pass);
+      return false;
+    }
+
+    return true;
+  }
+
+  function displayFoundPass(pass) {
+    activeFoundPass = pass;
+    document.getElementById('standaloneVisName').textContent = pass.primary_name;
+    document.getElementById('standaloneVisId').textContent = pass.visitor_id || pass.reg_code;
+    document.getElementById('standaloneRegCode').textContent = pass.reg_code;
+    document.getElementById('standaloneGroupSize').textContent = `${pass.group_count} Person(s)`;
+    document.getElementById('standaloneExitGate').textContent = pass.assigned_gate || 'Exit Gate A (North Promenade)';
+
+    // Real optical QR with canvas fallback
+    const realImg = document.getElementById('standaloneRealQrImg');
+    const canvas = document.getElementById('standaloneQrCanvas');
+    if (realImg) {
+      realImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(pass.reg_code)}`;
+      realImg.onerror = function() {
+        realImg.style.display = 'none';
+        if (canvas) { canvas.style.display = 'block'; drawQrOnCanvas(canvas, pass.reg_code); }
+      };
+    } else if (canvas) {
+      drawQrOnCanvas(canvas, pass.reg_code);
+    }
+
+    // Countdown Timer in standalone
+    const clock = document.getElementById('standaloneCountdownClock');
+    if (clock) {
+      if (pass.checked_out === 1) {
+        clock.textContent = 'CHECKED OUT';
+      } else if (pass.checked_in === 1) {
+        const stayMins = parseInt(pass.stay_duration_minutes || 120, 10);
+        let deadline = pass.exit_deadline || (pass.entry_timestamp ? pass.entry_timestamp + (stayMins * 60 * 1000) : Date.now() + (stayMins * 60 * 1000));
+        const rem = deadline - Date.now();
+        if (rem <= 0) {
+          clock.textContent = '00:00:00 (EXPIRED)';
+          clock.style.color = '#EF4444';
+        } else {
+          const s = Math.floor(rem / 1000);
+          clock.textContent = `${Math.floor(s/3600).toString().padStart(2,'0')}:${Math.floor((s%3600)/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;
+        }
+      } else {
+        clock.textContent = 'READY FOR ENTRY';
+      }
+    }
+
+    const resSec = document.getElementById('standaloneCardResult');
+    resSec.style.display = 'block';
+    resSec.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function drawQrOnCanvas(canvas, code) {
+    const ctx = canvas.getContext('2d');
+    const size = 130;
+    canvas.width = size;
+    canvas.height = size;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#000000';
+
+    // Finders
+    drawFinder(ctx, 8, 8, 30);
+    drawFinder(ctx, size - 38, 8, 30);
+    drawFinder(ctx, 8, size - 38, 30);
+
+    let h = 0;
+    for (let i = 0; i < code.length; i++) h = ((h << 5) - h) + code.charCodeAt(i);
+
+    const cell = 6;
+    for (let x = 6; x < size - 6; x += cell) {
+      for (let y = 6; y < size - 6; y += cell) {
+        if ((x < 42 && y < 42) || (x > size - 46 && y < 42) || (x < 42 && y > size - 46)) continue;
+        const seed = Math.sin(h + x * 7 + y * 11) * 10000;
+        if ((seed - Math.floor(seed)) > 0.45) {
+          ctx.fillRect(x, y, cell - 1, cell - 1);
+        }
+      }
+    }
+  }
+
+  function drawFinder(ctx, x, y, s) {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x, y, s, s);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x + 4, y + 4, s - 8, s - 8);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x + 8, y + 8, s - 16, s - 16);
+  }
+
+  function downloadStandaloneCardPng() {
+    if (!activeFoundPass) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 360;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 600, 360);
+    grad.addColorStop(0, '#0A1C35');
+    grad.addColorStop(1, '#040D18');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 600, 360);
+
+    ctx.strokeStyle = '#00FFC6';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, 596, 356);
+
+    ctx.fillStyle = '#00FFC6';
+    ctx.fillRect(0, 0, 600, 8);
+
+    ctx.fillStyle = '#00FFC6';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('VENUEGUARD OFFICIAL DIGITAL PASS', 30, 42);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(activeFoundPass.primary_name, 30, 80);
+
+    ctx.fillStyle = '#94A8C5';
+    ctx.font = '14px monospace';
+    ctx.fillText(`ID: ${activeFoundPass.visitor_id || activeFoundPass.reg_code}  |  REF: ${activeFoundPass.reg_code}`, 30, 115);
+
+    ctx.font = '13px sans-serif';
+    ctx.fillText(`Group Size: ${activeFoundPass.group_count} Person(s)`, 30, 155);
+    ctx.fillText(`Assigned Exit: ${activeFoundPass.assigned_gate || 'Exit Gate A'}`, 30, 185);
+
+    const qr = document.getElementById('standaloneQrCanvas');
+    if (qr) ctx.drawImage(qr, 420, 50, 150, 150);
+
+    const a = document.createElement('a');
+    a.download = `Visitor_Pass_${activeFoundPass.visitor_id || activeFoundPass.reg_code}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+</script>
+
+  </main>
+
+  <!-- ═══════════════════════ CLEAN VISITOR FOOTER ═══════════════════════ -->
+  <footer class="app-footer no-print"
+    style="background: rgba(4,13,24,0.98); border-top: 1px solid var(--glass-border); padding: 2.25rem 1.25rem 1.5rem; margin-top: 3.5rem;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+
+      <!-- Optional Extra Footer Links (Hidden by default, toggleable by Admin) -->
+      <div id="adminToggleFooterLinks" class="admin-toggle-section"
+        style="display: none; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+          <div>
+            <h4
+              style="font-size: 0.8rem; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-bottom: 0.65rem;">
+              Navigation</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.8rem; line-height: 2;">
+              <li><a href="index.html" style="color: var(--text-secondary); text-decoration: none;">Home</a>
+              </li>
+              <li><a href="venue_info.html"
+                  style="color: var(--text-secondary); text-decoration: none;">Venue Information</a></li>
+              <li><a href="help_contact.html" style="color: var(--text-secondary); text-decoration: none;">Help
+                  &amp; First Aid</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4
+              style="font-size: 0.8rem; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-bottom: 0.65rem;">
+              Visitor Safety</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.8rem; line-height: 2;">
+              <li><a href="help_contact.html#emergency"
+                  style="color: var(--text-secondary); text-decoration: none;">Emergency Protocols</a></li>
+              <li><a href="help_contact.html#lostfound"
+                  style="color: var(--text-secondary); text-decoration: none;">Lost &amp; Found Assistance</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Footer Bar -->
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.78rem; color: var(--text-muted);">
+        <div>
+          &copy; 2026
+          <strong>VenueGuard</strong>. Smart Crowd Control Management System.
+        </div>
+
+        <!-- Discrete Staff Portals Links (For authorized staff only) -->
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <a href="guard_login.html"
+            style="color: var(--text-muted); text-decoration: none; font-size: 0.76rem; border: 1px solid rgba(255,255,255,0.08); padding: 0.25rem 0.6rem; border-radius: 4px;">
+            🛡️ Guard Terminal
+          </a>
+          <a href="login.html"
+            style="color: var(--text-muted); text-decoration: none; font-size: 0.76rem; border: 1px solid rgba(255,255,255,0.08); padding: 0.25rem 0.6rem; border-radius: 4px;">
+            ⚙️ Admin Portal
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚨 IN-APP EMERGENCY SOS ALERT BANNER (SMS-STYLE, SILENT)           -->
+  <!-- Visible ONLY when Admin triggers Emergency SOS                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div id="smsEmergencyToast" class="no-print" onclick="openGroupEmergencyView()"
+    style="display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 580px; z-index: 999998; background: #991B1B; border: 2px solid #EF4444; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 25px rgba(239,68,68,0.5); cursor: pointer; padding: 0.85rem 1rem; color: #fff; animation: smsSlideDown 0.35s ease-out;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+      <div style="display: flex; align-items: center; gap: 0.45rem;">
+        <span style="font-size: 1.15rem;">🚨</span>
+        <strong style="font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; color: #FEE2E2;">
+          EMERGENCY ADVISORY
+        </strong>
+      </div>
+      <span style="font-size: 0.7rem; color: #FCA5A5; background: rgba(0,0,0,0.3); padding: 0.15rem 0.5rem; border-radius: 10px;">
+        Tap to Open Exit Route
+      </span>
+    </div>
+    <div style="font-size: 0.92rem; font-weight: 800; color: #FFFFFF; line-height: 1.35;">
+      Emergency: tap to see your safe exit
+    </div>
+    <div id="smsToastAdminMsg" style="font-size: 0.78rem; color: #FEE2E2; margin-top: 0.2rem; display: none;"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚪 FULL-SCREEN GROUP EMERGENCY EXIT PAGE (SILENT, GROUP-SPECIFIC)   -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div id="groupEmergencyModal" class="no-print" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(10, 4, 4, 0.98); backdrop-filter: blur(14px); overflow-y: auto; color: #fff; padding: 1.25rem 1rem; font-family: 'Inter', -apple-system, sans-serif; box-sizing: border-box;">
+    
+    <div style="max-width: 620px; margin: 0 auto; background: #160808; border: 2.5px solid #EF4444; border-radius: 16px; box-shadow: 0 0 50px rgba(239, 68, 68, 0.4), 0 20px 40px rgba(0,0,0,0.9); overflow: hidden;">
+      
+      <!-- Top Title Bar -->
+      <div style="background: #991B1B; padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid rgba(255,255,255,0.15);">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span style="font-size: 1.5rem;">🚨</span>
+          <div>
+            <h2 style="margin: 0; font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; color: #fff; text-transform: uppercase;">
+              EMERGENCY SAFE EXIT GUIDANCE
+            </h2>
+            <span style="font-size: 0.72rem; color: #FEE2E2; font-weight: 600;">
+              सुरक्षित निकास निर्देश · GROUP-SPECIFIC EVACUATION
+            </span>
+          </div>
+        </div>
+        <button type="button" onclick="closeGroupEmergencyView()" style="background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+          ✕
+        </button>
+      </div>
+
+      <!-- Main Group-Specific Body -->
+      <div style="padding: 1.25rem;">
+
+        <!-- Admin Advisory Message (if any) -->
+        <div id="emAdminNoteBox" style="display: none; background: rgba(220, 38, 38, 0.2); border: 1.5px solid #EF4444; border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.15rem;">
+          <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #FCA5A5; font-weight: 800; display: block; margin-bottom: 0.2rem;">
+            📢 ADMIN BROADCAST ADVISORY:
+          </span>
+          <div id="emAdminNoteText" style="font-size: 0.88rem; color: #FFFFFF; font-weight: 600;"></div>
+        </div>
+
+        <!-- Assigned Group & Direction Arrow Card -->
+        <div style="background: linear-gradient(135deg, rgba(0, 255, 198, 0.08), rgba(59, 130, 246, 0.08)); border: 2px solid var(--teal, #00FFC6); border-radius: 12px; padding: 1.15rem 1rem; margin-bottom: 1.15rem; text-align: center;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal, #00FFC6); font-weight: 800;">
+              YOUR ASSIGNED EVACUATION GROUP
+            </span>
+            <span id="emUserGroupBadge" class="badge badge-teal" style="font-size: 0.82rem; font-weight: 800; padding: 0.25rem 0.65rem;">
+              GROUP A
+            </span>
+          </div>
+
+          <!-- Direction Arrow -->
+          <div id="emDirectionArrow" style="font-size: 1.8rem; font-weight: 900; color: #FDE047; margin: 0.4rem 0;">
+            ⬆️ Turn Left -> North Promenade
+          </div>
+
+          <!-- Assigned Safe Exit Gate -->
+          <div style="background: #064E3B; border: 2px solid #10B981; border-radius: 10px; padding: 0.85rem; margin-top: 0.6rem;">
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: #6EE7B7; font-weight: 800; display: block;">
+              PROCEED CALMLY TO ASSIGNED GATE:
+            </span>
+            <strong id="emAssignedGateName" style="font-size: 1.35rem; color: #FFFFFF; display: block; margin-top: 0.2rem;">
+              Exit Gate A (North Promenade)
+            </strong>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Route Steps -->
+        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 1rem; margin-bottom: 1.15rem;">
+          <h4 style="margin: 0 0 0.5rem 0; font-size: 0.84rem; color: #FCD34D; font-weight: 800; text-transform: uppercase; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🚶</span> STEP-BY-STEP EVACUATION ROUTE:
+          </h4>
+          <div id="emStepByStepRoute" style="font-size: 0.88rem; line-height: 1.6; color: #F3F4F6;">
+            1. Follow green floor illuminated signs towards North Corridor.<br>
+            2. Keep steady pace, do not push or run.<br>
+            3. Security personnel at Gate A are clearing the open transit ground.
+          </div>
+          <!-- Optional Map Image -->
+          <div id="emMapContainer" style="display: none; margin-top: 0.75rem; text-align: center;">
+            <img id="emMapImg" src="" alt="Exit Route Map" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--glass-border);">
+          </div>
+        </div>
+
+        <!-- Built-in Assistant: "How do I get out?" + Manual Read Aloud Button -->
+        <div style="background: rgba(0, 0, 0, 0.4); border-left: 4px solid #3B82F6; padding: 0.85rem 1rem; border-radius: 6px; margin-bottom: 1.15rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.4rem;">
+            <strong style="color: #60A5FA; font-size: 0.84rem;">
+              💬 Assistant: "How do I get out? / बाहर कैसे निकलें?"
+            </strong>
+            <button type="button" id="emReadAloudBtn" onclick="readAloudEvacuationGuidance()"
+              style="background: rgba(59,130,246,0.25); border: 1.5px solid #3B82F6; color: #93C5FD; border-radius: 16px; padding: 0.25rem 0.65rem; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+              <span>🔊</span> <span id="emReadAloudText">Read Aloud / बोलकर सुनें</span>
+            </button>
+          </div>
+          <div id="emAssistantSpeechText" style="font-size: 0.82rem; line-height: 1.55; color: #E5E7EB;">
+            Stay calm and walk at a steady pace. Follow the green exit signs towards your assigned gate. Keep children with you. Staff along the corridor are ready to assist.<br>
+            शांत रहें और धीरे-धीरे आगे बढ़ें। अपने निर्धारित गेट की ओर लगे हरे आपातकालीन संकेतों का पालन करें।
+          </div>
+        </div>
+
+        <!-- "I'm Safe" Button -->
+        <div style="margin-bottom: 1rem;">
+          <button type="button" id="emImSafeBtn" onclick="handleMarkImSafe()"
+            style="width: 100%; background: #059669; color: #fff; border: 2px solid #34D399; border-radius: 10px; padding: 0.85rem 1rem; font-size: 1rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 15px rgba(5,150,105,0.35);">
+            <span>🛡️</span> <span id="emImSafeText">I'm Safe / मैं सुरक्षित हूँ</span>
+          </button>
+          <span style="font-size: 0.72rem; color: var(--text-muted); text-align: center; display: block; margin-top: 0.35rem;">
+            Tapping "I'm Safe" updates event command center headcount so rescue teams know you have cleared the area safely.
+          </span>
+        </div>
+
+        <!-- Emergency Helplines -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.85rem;">
+          <a href="tel:112" style="background: #DC2626; color: #fff; padding: 0.65rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+            📞 Police SOS (112)
+          </a>
+          <a href="tel:108" style="background: #2563EB; color: #fff; padding: 0.65rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+            🚑 Ambulance (108)
+          </a>
+        </div>
+
+        <!-- Close / Minimize -->
+        <button type="button" onclick="closeGroupEmergencyView()" style="width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #9CA3AF; padding: 0.45rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">
+          Minimize &amp; Return to Pass View
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes smsSlideDown {
+      0% { opacity: 0; transform: translate(-50%, -20px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚨 SILENT EMERGENCY CONTROLLER & REAL-TIME LISTENER                 -->
+  <!-- Zero Audio / Zero Siren / Zero Autoplay                            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <script>
+    (function() {
+      'use strict';
+
+      let isEmergencyActive = false;
+      let currentEmergencyData = null;
+
+      // 1. Core polling / listener (checks localStorage and/or backend API)
+      function syncEmergencyStatus() {
+        // Path A: Static mode (GitHub Pages)
+        if (typeof window.staticGetEmergencyState === 'function') {
+          const st = window.staticGetEmergencyState();
+          const active = !!(st && st.is_emergency);
+          handleEmergencyStateChange(active, st);
+          return;
+        }
+
+        // Path B: Flask backend mode
+        if (window.IS_FLASK_BACKEND) {
+          fetch('/api/emergency/status', { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => {
+              const active = !!(data && data.is_emergency);
+              handleEmergencyStateChange(active, data);
+            })
+            .catch(() => {});
+        }
+      }
+
+      function handleEmergencyStateChange(active, data) {
+        currentEmergencyData = data || {};
+        const toast = document.getElementById('smsEmergencyToast');
+        const modal = document.getElementById('groupEmergencyModal');
+
+        if (active) {
+          isEmergencyActive = true;
+          // Show SMS-style toast
+          if (toast) {
+            toast.style.display = 'block';
+            const noteEl = document.getElementById('smsToastAdminMsg');
+            if (noteEl) {
+              if (data.message || data.reason) {
+                noteEl.textContent = data.message || data.reason;
+                noteEl.style.display = 'block';
+              } else {
+                noteEl.style.display = 'none';
+              }
+            }
+          }
+        } else {
+          isEmergencyActive = false;
+          // Hide both toast and full-screen view
+          if (toast) toast.style.display = 'none';
+          if (modal) modal.style.display = 'none';
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        }
+      }
+
+      // 2. Open Group-Specific Emergency View
+      window.openGroupEmergencyView = function() {
+        const modal = document.getElementById('groupEmergencyModal');
+        if (!modal) return;
+
+        // Detect user's group
+        let userGroup = 'Group A';
+        let userGate = 'Exit Gate A (North Promenade)';
+        let routeSteps = 'Turn Left into North Corridor. Follow green exit signs directly to Gate A.';
+        let directionArrow = '⬆️ Turn Left -> North Promenade';
+        let mapImage = '';
+
+        // Check active pass in session or localStorage
+        let myPass = null;
+        try {
+          myPass = JSON.parse(sessionStorage.getItem('vg_active_pass') || localStorage.getItem('vg_offline_pass') || 'null');
+        } catch(e) {}
+
+        if (myPass && myPass.assigned_group) {
+          userGroup = myPass.assigned_group;
+          userGate = myPass.assigned_gate || userGate;
+        }
+
+        // Get group configuration set by Admin
+        if (typeof window.staticGetGroups === 'function') {
+          const groups = window.staticGetGroups();
+          const found = groups.find(g => g.name === userGroup || g.id === userGroup);
+          if (found) {
+            userGate = found.gate || userGate;
+            routeSteps = found.route_steps || routeSteps;
+            directionArrow = found.direction_arrow || directionArrow;
+            mapImage = found.map_image || '';
+          }
+        }
+
+        // Render details into modal
+        const groupBadge = document.getElementById('emUserGroupBadge');
+        const gateName = document.getElementById('emAssignedGateName');
+        const arrowEl = document.getElementById('emDirectionArrow');
+        const stepsEl = document.getElementById('emStepByStepRoute');
+        const adminBox = document.getElementById('emAdminNoteBox');
+        const adminText = document.getElementById('emAdminNoteText');
+        const speechText = document.getElementById('emAssistantSpeechText');
+
+        if (groupBadge) groupBadge.textContent = userGroup;
+        if (gateName) gateName.textContent = userGate;
+        if (arrowEl) arrowEl.textContent = directionArrow;
+        if (stepsEl) stepsEl.innerHTML = routeSteps.replace(/\n/g, '<br>');
+
+        const adminMsg = currentEmergencyData ? (currentEmergencyData.message || currentEmergencyData.reason) : '';
+        if (adminBox && adminText) {
+          if (adminMsg) {
+            adminText.textContent = adminMsg;
+            adminBox.style.display = 'block';
+          } else {
+            adminBox.style.display = 'none';
+          }
+        }
+
+        if (speechText) {
+          speechText.innerHTML = `Please stay calm and walk at a steady pace. Follow the green emergency signs directly to your assigned <strong>${userGate}</strong>. Keep children and elderly with you.<br>शांत रहें और धीरे-धीरे आगे बढ़ें। अपने निर्धारित <strong>${userGate}</strong> की ओर लगे हरे आपातकालीन संकेतों का पालन करें।`;
+        }
+
+        // Check if user already marked safe
+        const safeBtn = document.getElementById('emImSafeBtn');
+        const safeText = document.getElementById('emImSafeText');
+        const isSafe = localStorage.getItem('vg_user_safe') === 'true';
+        if (safeBtn && safeText) {
+          if (isSafe) {
+            safeBtn.style.background = '#065F46';
+            safeBtn.style.borderColor = '#10B981';
+            safeText.textContent = '✅ You are marked SAFE';
+          } else {
+            safeBtn.style.background = '#059669';
+            safeBtn.style.borderColor = '#34D399';
+            safeText.textContent = "I'm Safe / मैं सुरक्षित हूँ";
+          }
+        }
+
+        modal.style.display = 'block';
+      };
+
+      window.closeGroupEmergencyView = function() {
+        const modal = document.getElementById('groupEmergencyModal');
+        if (modal) modal.style.display = 'none';
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      };
+
+      // 3. User-triggered Read Aloud (VOICE ONLY ON USER TAP — NEVER AUTOMATIC)
+      window.readAloudEvacuationGuidance = function() {
+        if (!('speechSynthesis' in window)) {
+          alert('Text-to-speech is not supported on this browser.');
+          return;
+        }
+
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          const btnText = document.getElementById('emReadAloudText');
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+          return;
+        }
+
+        const gateName = document.getElementById('emAssignedGateName')?.textContent || 'designated exit gate';
+        const textToSpeak = `Emergency evacuation guidance. Please remain calm. Proceed calmly to ${gateName}. Do not run. Security staff are ready to guide you.`;
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+
+        const btnText = document.getElementById('emReadAloudText');
+        if (btnText) btnText.textContent = '⏹ Stop Voice';
+
+        utterance.onend = function() {
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+        };
+        utterance.onerror = function() {
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+        };
+
+        window.speechSynthesis.speak(utterance);
+      };
+
+      // 4. "I'm Safe" User Button Handler
+      window.handleMarkImSafe = function() {
+        let passId = 'ANON';
+        try {
+          const myPass = JSON.parse(sessionStorage.getItem('vg_active_pass') || localStorage.getItem('vg_offline_pass') || '{}');
+          passId = myPass.visitor_id || myPass.reg_code || 'ANON';
+        } catch(e) {}
+
+        if (typeof window.staticReportSafe === 'function') {
+          window.staticReportSafe(passId);
+        } else {
+          localStorage.setItem('vg_user_safe', 'true');
+        }
+
+        const safeBtn = document.getElementById('emImSafeBtn');
+        const safeText = document.getElementById('emImSafeText');
+        if (safeBtn && safeText) {
+          safeBtn.style.background = '#065F46';
+          safeBtn.style.borderColor = '#10B981';
+          safeText.textContent = '✅ You are marked SAFE';
+        }
+        alert('✅ You have been marked SAFE. Please stay in the designated open assembly ground.');
+      };
+
+      // 5. Polling intervals and storage listeners
+      setTimeout(syncEmergencyStatus, 600);
+      setInterval(syncEmergencyStatus, 2500);
+
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'vg_emergency_state') syncEmergencyStatus();
+      });
+      window.addEventListener('vg_emergency_changed', syncEmergencyStatus);
+
+    })();
+  </script>
+
+</body>
+
+</html>

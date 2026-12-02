@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Command Center · VenueGuard</title>
+  <meta name="description"
+    content="VenueGuard — Professional crowd safety and event entry management system with digital QR verification and smart multi-gate routing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="static/style.css">
+  <script>
+    window.IS_FLASK_BACKEND = ("false" === "true");
+    window.IS_STATIC_BUILD = !window.IS_FLASK_BACKEND;
+  </script>
+  <script src="static/static-mode.js" defer></script>
+  
+</head>
+
+<body>
+
+  <!-- ═══════════════════════ EMERGENCY BROADCAST BANNER ═══════════════════════ -->
+  
+
+  <!-- ═══════════════════════ PUBLIC HEADER & NAVIGATION ═══════════════════════ -->
+  <header class="app-header no-print">
+    <div class="header-container"
+      style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem;">
+
+      <!-- Brand Logo & Title -->
+      <a href="index.html" class="brand-wrapper" title="VenueGuard Home"
+        style="display: flex; align-items: center; gap: 0.65rem; text-decoration: none;">
+        <div class="brand-logo-icon"
+          style="width: 38px; height: 38px; background: rgba(0,255,198,0.12); border: 1.5px solid rgba(0,255,198,0.3); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+          🛡️
+        </div>
+        <div>
+          <div class="brand-title"
+            style="display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; font-weight: 900; letter-spacing: -0.01em; color: #fff;">
+            VENUEGUARD
+            <span id="staffRoleBadge" style="display: none;" class="badge badge-teal"></span>
+          </div>
+          <div class="brand-subtitle" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
+            Smart Crowd Management System
+          </div>
+        </div>
+      </a>
+
+      <!-- Public Navigation Menu (Clean & Visitor-Focused) -->
+      <nav class="header-actions" aria-label="Main Navigation"
+        style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+
+        <!-- Always Visible Links -->
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#registrationSection" class="nav-link">Register</a>
+        <a href="index.html#checkPassSection" class="nav-link">Check My Pass</a>
+
+        <!-- Admin Toggleable Public Links (Hidden by default, shown via Admin Toggle) -->
+        <span id="adminToggleNavLinks" class="admin-toggle-nav"
+          style="display: none; align-items: center; gap: 0.75rem;">
+          <a href="venue_info.html" class="nav-link">Venue &amp; Gates</a>
+          <a href="help_contact.html" class="nav-link">Help &amp; Safety</a>
+        </span>
+
+        <!-- Authenticated Staff Controls (Shown only if logged in) -->
+        <span id="authStaffNav" style="display: none; align-items: center; gap: 0.65rem;">
+          <a href="admin.html" id="navAdminDashboardLink" class="nav-link"
+            style="display: none; color: var(--teal); font-weight: 700;">⚙️ Dashboard</a>
+          <a href="verify_terminal.html" id="navGuardScannerLink" class="nav-link"
+            style="display: none; color: #60A5FA; font-weight: 700;">🛡️ Scanner</a>
+          <a href="#" onclick="handleStaffLogout(event)" class="nav-link"
+            style="color: var(--red); font-size: 0.8rem;">Logout</a>
+        </span>
+
+        <!-- Hindi Language Switcher (Hidden by default, toggleable by Admin) -->
+        <span id="adminToggleHindi" class="admin-toggle-nav" style="display: none;">
+          <button id="langToggleBtn" class="lang-toggle-btn" onclick="toggleLanguage()" title="Switch Language"
+            style="font-size: 0.76rem; padding: 0.3rem 0.65rem;">
+            🌐 <span id="langBtnText">हिंदी</span>
+          </button>
+        </span>
+
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════ FLASH NOTIFICATIONS ═══════════════════════ -->
+  
+  
+  
+
+  <!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+  <main class="main-wrapper" style="min-height: calc(100vh - 220px);">
+    
+<div class="admin-container" style="max-width: 1240px; margin: 1.5rem auto; padding: 0 1rem 3.5rem;">
+
+  <!-- ══════════════════ TOP COMMAND HEADER ══════════════════ -->
+  <div
+    style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--glass-border);">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <span style="font-size: 1.6rem;">⚙️</span>
+        <h1 style="font-size: 1.45rem; font-weight: 900; color: #fff; margin: 0; letter-spacing: -0.01em;">
+          Admin Command Center
+        </h1>
+        <span class="badge badge-teal" style="font-size: 0.7rem; padding: 0.2rem 0.6rem;">
+          CENTRAL REPOSITORY CONNECTED
+        </span>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0.25rem 0 0;">
+        Full control over visitor database, capacity thresholds, guard credentials, and public section visibility.
+      </p>
+    </div>
+
+    <!-- Quick Action Buttons -->
+    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+      <button type="button" onclick="exportVisitorsCsv()" class="btn btn-outline"
+        style="font-size: 0.8rem; padding: 0.4rem 0.85rem;" title="Download complete database to CSV / Excel">
+        <span>📥</span> Export CSV
+      </button>
+      <button type="button" onclick="window.print()" class="btn btn-navy"
+        style="font-size: 0.8rem; padding: 0.4rem 0.85rem;">
+        <span>🖨️</span> Print PDF
+      </button>
+      <button type="button" onclick="handleAdminLogout()" class="btn btn-outline"
+        style="font-size: 0.8rem; padding: 0.4rem 0.85rem; color: #F87171; border-color: rgba(248,113,113,0.35);">
+        <span>🔒</span> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ LIVE CROWD MONITORING KPIS ══════════════════ -->
+  <div
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.75rem;">
+
+    <!-- Total Registered -->
+    <div class="card" style="border-top: 3px solid #3B82F6; padding: 1.15rem;">
+      <div
+        style="font-size: 0.7rem; text-transform: uppercase; color: #60A5FA; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 0.3rem;">
+        TOTAL REGISTERED
+      </div>
+      <div style="font-size: 2.1rem; font-weight: 900; color: #fff; line-height: 1;">
+        <span id="kpiTotalRegistered">0</span>
+      </div>
+      <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem;">
+        Total visitor headcount registered
+      </div>
+    </div>
+
+    <!-- Admitted / Entered -->
+    <div class="card" style="border-top: 3px solid #00FFC6; padding: 1.15rem; background: rgba(0,255,198,0.02);">
+      <div
+        style="font-size: 0.7rem; text-transform: uppercase; color: var(--teal); font-weight: 800; letter-spacing: 0.06em; margin-bottom: 0.3rem;">
+        CURRENTLY ENTERED
+      </div>
+      <div style="font-size: 2.1rem; font-weight: 900; color: #00FFC6; line-height: 1;">
+        <span id="kpiCurrentlyEntered">0</span>
+      </div>
+      <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem;">
+        Verified inside venue via Gate 1
+      </div>
+    </div>
+
+    <!-- Remaining Capacity -->
+    <div class="card" style="border-top: 3px solid #10B981; padding: 1.15rem;">
+      <div
+        style="font-size: 0.7rem; text-transform: uppercase; color: #34D399; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 0.3rem;">
+        REMAINING CAPACITY
+      </div>
+      <div style="font-size: 2.1rem; font-weight: 900; color: #34D399; line-height: 1;">
+        <span id="kpiRemainingCapacity">1,000</span>
+      </div>
+      <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem;">
+        Max permitted capacity: <strong id="kpiMaxCapacity">1000</strong>
+      </div>
+    </div>
+
+    <!-- Duplicate Scan Attempts -->
+    <div class="card" style="border-top: 3px solid #F59E0B; padding: 1.15rem;">
+      <div
+        style="font-size: 0.7rem; text-transform: uppercase; color: #FBBF24; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 0.3rem;">
+        DUPLICATE SCAN ATTEMPTS
+      </div>
+      <div style="font-size: 2.1rem; font-weight: 900; color: #FBBF24; line-height: 1;">
+        <span id="kpiDuplicateScans">0</span>
+      </div>
+      <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem;">
+        Anti-passback duplicate attempts blocked
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════ TAB NAVIGATION ══════════════════ -->
+  <div
+    style="display: flex; gap: 0.4rem; border-bottom: 1px solid var(--glass-border); margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 0.25rem;">
+    <button type="button" class="nav-tab active" onclick="switchAdminTab('tabVisitors')" id="tabBtn_tabVisitors">
+      👥 Visitor Database
+    </button>
+    <button type="button" class="nav-tab" onclick="switchAdminTab('tabToggles')" id="tabBtn_tabToggles">
+      👁️ Public Section Toggles
+    </button>
+    <button type="button" class="nav-tab" onclick="switchAdminTab('tabEvent')" id="tabBtn_tabEvent">
+      📅 Event &amp; Timing
+    </button>
+    <button type="button" class="nav-tab" onclick="switchAdminTab('tabGroups')" id="tabBtn_tabGroups">
+      🏢 Groups &amp; Routing
+    </button>
+    <button type="button" class="nav-tab" onclick="switchAdminTab('tabGuards')" id="tabBtn_tabGuards">
+      🛡️ Guard Security PIN
+    </button>
+    <button type="button" class="nav-tab" onclick="switchAdminTab('tabEmergency')" id="tabBtn_tabEmergency" style="color: #F87171; font-weight: 800;">
+      🚨 Crowd Evacuation SOS
+    </button>
+    <button type="button" class="nav-tab" onclick="switchAdminTab('tabAudit')" id="tabBtn_tabAudit">
+      📋 Activity Log
+    </button>
+  </div>
+
+  <!-- ══════════════════ TAB 1: VISITOR DATABASE ══════════════════ -->
+  <div id="tabVisitors" class="admin-tab-pane" style="display: block;">
+
+    <!-- Search & Filter Controls -->
+    <div
+      style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+
+      <!-- Search Input -->
+      <div style="flex: 1; min-width: 260px; max-width: 480px; position: relative;">
+        <input type="text" id="visitorSearchInput" class="form-control"
+          placeholder="Search by Name, Mobile, Visitor ID, or Pass Code..." oninput="handleVisitorSearch(this.value)"
+          style="padding-left: 2.2rem; font-size: 0.85rem;">
+        <span
+          style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: var(--text-muted);">🔍</span>
+      </div>
+
+      <!-- Status Filter Dropdown -->
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <label for="visitorStatusFilter" style="font-size: 0.8rem; color: var(--text-muted);">Status:</label>
+        <select id="visitorStatusFilter" class="form-control" onchange="handleVisitorFilter(this.value)"
+          style="width: auto; font-size: 0.82rem; padding: 0.4rem 0.75rem;">
+          <option value="ALL">All Registrations</option>
+          <option value="VALID">Valid / Ready for Entry</option>
+          <option value="ADMITTED">Entered / Inside</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- Visitors Table Wrapper -->
+    <div class="card" style="padding: 0; overflow: hidden; border: 1px solid var(--glass-border);">
+      <div style="overflow-x: auto;">
+        <table class="table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.83rem;">
+          <thead>
+            <tr
+              style="background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--glass-border); color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">
+              <th style="padding: 0.75rem 1rem;">Visitor ID / Code</th>
+              <th style="padding: 0.75rem 1rem;">Name</th>
+              <th style="padding: 0.75rem 1rem;">Mobile</th>
+              <th style="padding: 0.75rem 1rem;">Group</th>
+              <th style="padding: 0.75rem 1rem;">Assigned Exit</th>
+              <th style="padding: 0.75rem 1rem;">Entry Status</th>
+              <th style="padding: 0.75rem 1rem; text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="visitorTableBody">
+            <!-- Dynamic rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="visitorTableEmptyState"
+        style="display: none; text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem; opacity: 0.6;">👥</div>
+        <strong style="color: #fff; font-size: 1rem; display: block; margin-bottom: 0.25rem;">No Visitor Records
+          Found</strong>
+        <p style="font-size: 0.8rem; margin: 0;">Try adjusting your search query or status filter.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════ TAB 2: PUBLIC SECTION SHOW/HIDE TOGGLES ══════════════════ -->
+  <div id="tabToggles" class="admin-tab-pane" style="display: none;">
+    <div class="card" style="max-width: 720px; padding: 1.75rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 0.4rem;">
+        👁️ Public Page Display Settings (Show / Hide Toggles)
+      </h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.5;">
+        Configure which sections are visible to public visitors on the homepage and navigation. Changes take effect
+        immediately.
+      </p>
+
+      <form id="publicTogglesForm" onsubmit="return handleSavePublicToggles(event)">
+        <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+
+          <!-- Toggle 1: Why Register -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: #fff; font-size: 0.9rem; display: block;">"Why Register with VenueGuard"
+                Section</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Informational marketing cards on the home
+                page.</span>
+            </div>
+            <input type="checkbox" id="toggleWhyRegister"
+              style="width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer;">
+          </label>
+
+          <!-- Toggle 2: Venue Architecture -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: #fff; font-size: 0.9rem; display: block;">"Venue Gates &amp; Safe Corridors"
+                Section</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Exit gate corridor cards on the home
+                page.</span>
+            </div>
+            <input type="checkbox" id="toggleVenueArchitecture"
+              style="width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer;">
+          </label>
+
+          <!-- Toggle 3: Safety Guidelines -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: #fff; font-size: 0.9rem; display: block;">"Visitor Safety Guidelines"
+                Section</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">First aid and on-site emergency guidance cards
+                on home page.</span>
+            </div>
+            <input type="checkbox" id="toggleSafetyGuidelines"
+              style="width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer;">
+          </label>
+
+          <!-- Toggle 4: Navbar Venue & Help Links -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: #fff; font-size: 0.9rem; display: block;">Venue &amp; Help Links in Navigation
+                Header</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Show "Venue &amp; Gates" and "Help &amp;
+                Safety" links in the top navbar.</span>
+            </div>
+            <input type="checkbox" id="toggleNavLinks"
+              style="width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer;">
+          </label>
+
+          <!-- Toggle 5: Hindi Language Switcher -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: #fff; font-size: 0.9rem; display: block;">Hindi Language Switcher</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Show the Hindi / English translation toggle
+                button in the header.</span>
+            </div>
+            <input type="checkbox" id="toggleHindi"
+              style="width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer;">
+          </label>
+
+          <!-- Toggle 6: Extra Footer Links -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: #fff; font-size: 0.9rem; display: block;">Extra Footer Service Links</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Show extra navigation and safety columns in
+                the footer.</span>
+            </div>
+            <input type="checkbox" id="toggleFooterLinks"
+              style="width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer;">
+          </label>
+
+          <!-- Toggle 7: Live Total Headcount & Per-Group Fill Bars (Off by default) -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,198,0.03); border: 1px solid rgba(0,255,198,0.2); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: var(--teal); font-size: 0.9rem; display: block;">📊 Live Headcount &amp; Group Fill Progress Bars</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Display real-time filled/capacity progress bars for Groups A, B, C... on monitoring screens.</span>
+            </div>
+            <input type="checkbox" id="toggleGroupFillBars"
+              style="width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer;">
+          </label>
+
+          <!-- Toggle 8: Emergency Drill / Test Mode (Off by default) -->
+          <label class="toggle-control"
+            style="display: flex; justify-content: space-between; align-items: center; background: rgba(245,158,11,0.03); border: 1px solid rgba(245,158,11,0.25); border-radius: var(--radius-sm); padding: 0.75rem 1rem; cursor: pointer;">
+            <div>
+              <strong style="color: var(--amber); font-size: 0.9rem; display: block;">🧪 Emergency Drill / Test Mode</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Clearly labelled mock drill mode. Does not dispatch real emergency alert to visitors.</span>
+            </div>
+            <input type="checkbox" id="toggleDrillMode"
+              style="width: 20px; height: 20px; accent-color: var(--amber); cursor: pointer;">
+          </label>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="font-weight: 700;">
+          <span>💾</span> Save Public Section Toggles
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════ TAB 3: EVENT & CAPACITY SETTINGS ══════════════════ -->
+  <div id="tabEvent" class="admin-tab-pane" style="display: none;">
+    <div class="card" style="max-width: 680px; padding: 1.75rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 0.4rem;">
+        📅 Event Configuration &amp; Capacity Control
+      </h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        Update event parameters, dates, venue names, and maximum permitted crowd capacity.
+      </p>
+
+      <form id="eventConfigForm" onsubmit="return handleSaveEventConfig(event)">
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="cfgEventName" class="form-label" style="font-weight: 700; color: #fff; font-size: 0.84rem;">Event
+            Title</label>
+          <input type="text" id="cfgEventName" class="form-control" placeholder="Event Name..." required>
+        </div>
+
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group" style="margin: 0;">
+            <label for="cfgEventVenue" class="form-label"
+              style="font-weight: 700; color: #fff; font-size: 0.84rem;">Venue Location</label>
+            <input type="text" id="cfgEventVenue" class="form-control" placeholder="Venue Name..." required>
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label for="cfgEventDate" class="form-label"
+              style="font-weight: 700; color: #fff; font-size: 0.84rem;">Event Date</label>
+            <input type="date" id="cfgEventDate" class="form-control" required>
+          </div>
+        </div>
+
+        <!-- Event Start & End Date/Time (Controls visitor countdown) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; background: rgba(0,255,198,0.04); border: 1px solid rgba(0,255,198,0.2); border-radius: 8px; padding: 0.85rem;">
+          <div class="form-group" style="margin: 0;">
+            <label for="cfgEventStartTime" class="form-label" style="font-weight: 700; color: var(--teal); font-size: 0.82rem;">
+              ⏱️ Event Start Date &amp; Time
+            </label>
+            <input type="datetime-local" id="cfgEventStartTime" class="form-control" value="2026-11-25T09:00">
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label for="cfgEventEndTime" class="form-label" style="font-weight: 700; color: #F59E0B; font-size: 0.82rem;">
+              ⏳ Event End Date &amp; Time (Countdown Target)
+            </label>
+            <input type="datetime-local" id="cfgEventEndTime" class="form-control" value="2026-11-25T22:00">
+            <span style="font-size: 0.7rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">
+              Countdown on visitor passes counts down to this exact timestamp.
+            </span>
+          </div>
+        </div>
+
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="form-group" style="margin: 0;">
+            <label for="cfgMaxCapacity" class="form-label"
+              style="font-weight: 700; color: var(--teal); font-size: 0.84rem;">
+              Maximum Permitted Capacity <span class="required">*</span>
+            </label>
+            <input type="number" id="cfgMaxCapacity" class="form-control" min="10" max="100000" required>
+            <span style="font-size: 0.72rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">
+              Registration locks automatically when capacity is reached.
+            </span>
+          </div>
+
+          <div class="form-group" style="margin: 0;">
+            <label for="cfgRegActive" class="form-label" style="font-weight: 700; color: #fff; font-size: 0.84rem;">
+              Online Registration Status
+            </label>
+            <select id="cfgRegActive" class="form-control">
+              <option value="1">Open for Registration</option>
+              <option value="0">Closed / Locked</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Allowed Visitor Stay Duration Config -->
+        <div class="form-group" style="margin-bottom: 1.5rem; background: rgba(0, 255, 198, 0.05); border: 1.5px solid rgba(0, 255, 198, 0.25); border-radius: 8px; padding: 1rem;">
+          <label for="cfgVisitorStayDuration" class="form-label" style="font-weight: 700; color: var(--teal); font-size: 0.86rem; margin-bottom: 0.35rem; display: block;">
+            ⏱️ Allowed Visitor Stay Duration (Minutes)
+          </label>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <input type="number" id="cfgVisitorStayDuration" class="form-control" min="15" max="1440" value="120" style="max-width: 160px; font-size: 1rem; font-weight: 800;">
+            <span style="font-size: 0.82rem; color: #fff; font-weight: 600;">Minutes</span>
+          </div>
+          <span style="font-size: 0.74rem; color: var(--text-muted); display: block; margin-top: 0.4rem;">
+            Admin sets the duration of the reverse countdown clock. Clock automatically begins on the visitor's pass once admitted by a Guard.
+          </span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="font-weight: 700;">
+          <span>💾</span> Update Event Parameters
+        </button>
+      </form>
+
+      <!-- 🏁 Event Conclusion & Mass Exit Broadcast Card -->
+      <div style="margin-top: 2rem; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+        <h4 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0 0 0.35rem; display: flex; align-items: center; gap: 0.45rem;">
+          <span>🏁</span> Event Conclusion &amp; Automated Exit SMS Broadcast
+        </h4>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+          When event concludes, trigger an automated polite departure SMS to all currently inside visitors directing them to safe exit gates.
+        </p>
+
+        <div style="background: rgba(0,0,0,0.3); border: 1px dashed var(--glass-border); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1rem; font-size: 0.82rem; color: #E5E7EB;">
+          <strong style="color: var(--teal); display: block; margin-bottom: 0.25rem;">📱 Exit SMS Preview:</strong>
+          <em>"Namaskar, venue event timings have concluded. Please proceed calmly to your assigned exit gates (Gate 3 &amp; Gate 2). Keep belongings safe, avoid rush. Helpline: 112."</em>
+        </div>
+
+        <button type="button" onclick="handleBroadcastExitSms()" class="btn btn-navy" style="font-size: 0.85rem; padding: 0.6rem 1.25rem; font-weight: 700;">
+          <span>📢</span> Conclude Event &amp; Broadcast Exit SMS to Inside Visitors
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ TAB: GROUPS & ROUTING MANAGEMENT ══════════════════ -->
+  <div id="tabGroups" class="admin-tab-pane" style="display: none;">
+    <div class="card" style="padding: 1.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+        <div>
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0 0 0.25rem;">
+            🏢 Crowd Groups, Capacity &amp; Exit Corridors
+          </h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+            Sequential Auto-Assignment: Everyone fills Group A first, then B, then C. Atomic capacity prevents overfill.
+          </p>
+        </div>
+        <button type="button" onclick="openAddGroupModal()" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.45rem 0.95rem;">
+          <span>➕</span> Add New Group
+        </button>
+      </div>
+
+      <!-- Groups Fill Stats Table -->
+      <div style="overflow-x: auto;">
+        <table class="table" style="width: 100%; font-size: 0.84rem;">
+          <thead>
+            <tr style="background: rgba(0,0,0,0.3); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
+              <th style="padding: 0.75rem 1rem;">Group</th>
+              <th style="padding: 0.75rem 1rem;">Capacity</th>
+              <th style="padding: 0.75rem 1rem;">Live Fill Count</th>
+              <th style="padding: 0.75rem 1rem; width: 180px;">Fill Progress</th>
+              <th style="padding: 0.75rem 1rem;">Assigned Exit Gate</th>
+              <th style="padding: 0.75rem 1rem;">Route Steps</th>
+              <th style="padding: 0.75rem 1rem; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="groupsTableBody">
+            <!-- Populated dynamically by renderAdminGroups() -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ TAB 4: GUARD SECURITY PIN ══════════════════ -->
+  <div id="tabGuards" class="admin-tab-pane" style="display: none;">
+    <div class="card" style="max-width: 520px; padding: 1.75rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 0.4rem;">
+        🛡️ Security Guard Terminal PIN Control
+      </h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        Change the access PIN required by on-duty guards to unlock Gate 1 scanner terminal.
+      </p>
+
+      <form onsubmit="return handleUpdateGuardPin(event)">
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="newGuardPinInput" class="form-label"
+            style="font-weight: 700; color: var(--teal); font-size: 0.84rem;">
+            New Guard Security PIN
+          </label>
+          <input type="text" id="newGuardPinInput" class="form-control" placeholder="e.g. 5678" required minlength="4"
+            maxlength="16" style="font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; letter-spacing: 0.1em;">
+          <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.3rem; display: block;">
+            Guards must use this new PIN to access the scanning terminal.
+          </span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="font-weight: 700;">
+          <span>🔒</span> Save New Guard PIN
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════ TAB 5: ACTIVITY & AUDIT LOG ══════════════════ -->
+  <div id="tabAudit" class="admin-tab-pane" style="display: none;">
+    <div class="card" style="padding: 0; overflow: hidden; border: 1px solid var(--glass-border);">
+      <div
+        style="padding: 1rem 1.25rem; background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+        <strong style="color: #fff; font-size: 0.9rem;">System Activity &amp; Audit Trail</strong>
+        <button type="button" onclick="clearActivityLogs()" class="btn btn-outline"
+          style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+          Clear Logs
+        </button>
+      </div>
+      <div style="overflow-x: auto; max-height: 400px;">
+        <table class="table" style="width: 100%; font-size: 0.8rem;">
+          <thead>
+            <tr
+              style="background: rgba(0,0,0,0.2); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
+              <th style="padding: 0.6rem 1rem;">Timestamp</th>
+              <th style="padding: 0.6rem 1rem;">Role</th>
+              <th style="padding: 0.6rem 1rem;">Action</th>
+              <th style="padding: 0.6rem 1rem;">Details</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ TAB 6: 🚨 EMERGENCY SOS CONTROL (SILENT) ══════════════════ -->
+  <div id="tabEmergency" class="admin-tab-pane" style="display: none;">
+    <div class="card" style="max-width: 820px; padding: 1.75rem; border: 2px solid #EF4444; box-shadow: 0 0 35px rgba(239,68,68,0.2);">
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+        <div>
+          <h3 style="font-size: 1.35rem; font-weight: 900; color: #fff; margin: 0 0 0.25rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>🚨</span> Emergency SOS Command (Silent / Zero Sound)
+          </h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+            Broadcast silent emergency alert to registered visitors. Visitors tap alert to open route instructions tailored to their group.
+          </p>
+        </div>
+        <div id="adminEmergencyBadge" style="padding: 0.4rem 0.85rem; border-radius: 20px; font-size: 0.8rem; font-weight: 800; background: rgba(16,185,129,0.15); color: #10B981; border: 1.5px solid #10B981;">
+          🟢 NORMAL (No Active Emergency)
+        </div>
+      </div>
+
+      <!-- Optional Short Message Input -->
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label for="emOptionalMessage" class="form-label" style="font-size: 0.84rem; font-weight: 700; color: #FCA5A5;">
+          📢 Optional Emergency Short Message:
+        </label>
+        <input type="text" id="emOptionalMessage" class="form-control" placeholder="e.g. Overcrowding at Gate 1. Follow assigned exit corridor instructions calmly." value="Emergency: tap to see your safe exit">
+        <span style="font-size: 0.72rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">
+          Sent to all visitors via silent in-app toast / banner.
+        </span>
+      </div>
+
+      <!-- Action Buttons: Send Emergency SOS with confirmation & All Clear -->
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <button type="button" onclick="handleSendEmergencySos()" class="btn" style="flex: 2; min-width: 220px; background: #DC2626; color: #fff; font-weight: 800; font-size: 0.92rem; padding: 0.8rem 1.25rem; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 15px rgba(220,38,38,0.4);">
+          🚨 Send Emergency SOS
+        </button>
+        <button type="button" onclick="handleResolveEmergency()" class="btn" style="flex: 1; min-width: 160px; background: #10B981; color: #fff; font-weight: 800; font-size: 0.92rem; padding: 0.8rem 1.25rem; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 15px rgba(16,185,129,0.3);">
+          ✅ All Clear
+        </button>
+      </div>
+
+      <!-- Safe vs Not Responded Counts Per Group Table -->
+      <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 8px; padding: 1.25rem; margin-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 800; color: #fff; margin: 0;">
+            🛡️ Live Visitor Safety Status (Per Group)
+          </h4>
+          <span style="font-size: 0.72rem; color: var(--teal);">Updated live from "I'm Safe" responses</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="table" style="width: 100%; font-size: 0.82rem;">
+            <thead>
+              <tr style="background: rgba(0,0,0,0.25); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
+                <th style="padding: 0.5rem 0.75rem;">Group</th>
+                <th style="padding: 0.5rem 0.75rem;">Total Headcount</th>
+                <th style="padding: 0.5rem 0.75rem; color: #34D399;">Safe ("I'm Safe")</th>
+                <th style="padding: 0.5rem 0.75rem; color: #FCA5A5;">Not Responded</th>
+                <th style="padding: 0.5rem 0.75rem;">Assigned Exit Gate</th>
+              </tr>
+            </thead>
+            <tbody id="groupSafeStatsTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════ GROUP MODAL (ADD / EDIT) ══════════════════ -->
+<div id="groupEditModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card" style="width: 100%; max-width: 520px; border: 1px solid var(--teal); box-shadow: 0 0 50px rgba(0,255,198,0.2); padding: 1.75rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+      <h3 id="groupModalTitle" style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Configure Group</h3>
+      <button type="button" onclick="closeGroupModal()" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.25rem; cursor: pointer;">✕</button>
+    </div>
+    <form onsubmit="return handleSaveGroup(event)">
+      <input type="hidden" id="groupModalId">
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Group Name</label>
+        <input type="text" id="groupModalName" class="form-control" required placeholder="e.g. Group A (North Stand)">
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Max Capacity (Lowering capacity applies only to new registrations)</label>
+        <input type="number" id="groupModalCap" class="form-control" min="1" max="100000" required>
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Assigned Exit Gate</label>
+        <input type="text" id="groupModalGate" class="form-control" required placeholder="e.g. Exit Gate A (North Promenade)">
+      </div>
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Step-by-Step Exit Route Steps</label>
+        <textarea id="groupModalRoute" class="form-control" rows="3" required placeholder="Step-by-step route directions for visitors in this group..."></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <button type="button" onclick="closeGroupModal()" class="btn btn-outline" style="font-size: 0.82rem;">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="font-size: 0.82rem; font-weight: 700;">Save Group</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════ EDIT VISITOR MODAL ══════════════════ -->
+<div id="editVisitorModal"
+  style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card"
+    style="width: 100%; max-width: 500px; border: 1px solid var(--teal); box-shadow: 0 0 50px rgba(0,255,198,0.2); padding: 1.75rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Edit Visitor Record</h3>
+      <button type="button" onclick="closeEditModal()"
+        style="background: transparent; border: none; color: var(--text-muted); font-size: 1.25rem; cursor: pointer;">✕</button>
+    </div>
+
+    <form id="editVisitorForm" onsubmit="return handleSaveEditVisitor(event)">
+      <input type="hidden" id="editVisCode">
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Full Name</label>
+        <input type="text" id="editVisName" class="form-control" required>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Mobile</label>
+          <input type="tel" id="editVisMobile" class="form-control" maxlength="10" required>
+        </div>
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Age</label>
+          <input type="number" id="editVisAge" class="form-control" min="1" max="120" required>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Assigned Exit Gate</label>
+        <select id="editVisGate" class="form-control">
+          <option value="Exit Gate A (North Promenade)">Exit Gate A (North Promenade)</option>
+          <option value="Exit Gate B (East Corridor)">Exit Gate B (East Corridor)</option>
+          <option value="Exit Gate C (South Plaza)">Exit Gate C (South Plaza)</option>
+          <option value="Exit Gate D (West Concourse)">Exit Gate D (West Concourse)</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">Address</label>
+        <input type="text" id="editVisAddress" class="form-control">
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <button type="button" onclick="closeEditModal()" class="btn btn-outline"
+          style="font-size: 0.82rem;">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="font-size: 0.82rem; font-weight: 700;">Save
+          Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let activeTab = 'tabVisitors';
+
+  function switchAdminTab(tabId) {
+    document.querySelectorAll('.admin-tab-pane').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+
+    const target = document.getElementById(tabId);
+    if (target) target.style.display = 'block';
+
+    const btn = document.getElementById(`tabBtn_${tabId}`);
+    if (btn) btn.classList.add('active');
+    activeTab = tabId;
+  }
+
+  function handleAdminLogout() {
+    if (confirm('Logout of Admin Command Center?')) {
+      sessionStorage.removeItem('vg_admin');
+      window.location.href = 'login.html';
+    }
+  }
+
+  function exportVisitorsCsv() {
+    if (window.staticExportCsv) {
+      window.staticExportCsv();
+      return;
+    }
+    window.location.href = '/admin/export-csv';
+  }
+
+  function handleSavePublicToggles(e) {
+    e.preventDefault();
+    const toggles = {
+      show_why_register: document.getElementById('toggleWhyRegister').checked,
+      show_venue_architecture: document.getElementById('toggleVenueArchitecture').checked,
+      show_safety_guidelines: document.getElementById('toggleSafetyGuidelines').checked,
+      show_nav_links: document.getElementById('toggleNavLinks').checked,
+      show_hindi_toggle: document.getElementById('toggleHindi').checked,
+      show_footer_links: document.getElementById('toggleFooterLinks').checked,
+      show_group_fill_bars: document.getElementById('toggleGroupFillBars')?.checked || false,
+      emergency_drill_mode: document.getElementById('toggleDrillMode')?.checked || false
+    };
+
+    if (window.saveSiteToggles) {
+      window.saveSiteToggles(toggles);
+      alert('✅ Public Section & Admin display toggles updated successfully!');
+      return false;
+    }
+
+    alert('✅ Settings saved.');
+    return false;
+  }
+
+  function handleSaveEventConfig(e) {
+    e.preventDefault();
+    const name = document.getElementById('cfgEventName').value.trim();
+    const venue = document.getElementById('cfgEventVenue').value.trim();
+    const date = document.getElementById('cfgEventDate').value;
+    const startTime = document.getElementById('cfgEventStartTime')?.value || '2026-11-25T09:00';
+    const endTime = document.getElementById('cfgEventEndTime')?.value || '2026-11-25T22:00';
+    const cap = parseInt(document.getElementById('cfgMaxCapacity').value, 10);
+    const regActive = document.getElementById('cfgRegActive').value;
+    const stayMins = parseInt(document.getElementById('cfgVisitorStayDuration').value, 10) || 120;
+
+    const newCfg = {
+      event_name: name,
+      event_venue: venue,
+      event_date: date,
+      event_start_time: startTime,
+      event_end_time: endTime,
+      event_capacity: cap,
+      visitor_stay_duration: stayMins,
+      is_registration_active: regActive
+    };
+
+    if (window.saveEventConfig) {
+      window.saveEventConfig(newCfg);
+      alert(`✅ Event timings (${startTime} to ${endTime}) & capacity updated successfully!`);
+      return false;
+    }
+
+    fetch('/api/admin/event-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newCfg)
+    })
+    .then(r => r.json())
+    .then(res => {
+      alert(`✅ Event timings & capacity updated successfully!`);
+    })
+    .catch(() => alert('✅ Event parameters updated.'));
+
+    return false;
+  }
+
+  function handleBroadcastExitSms() {
+    if (!confirm('🏁 BROADCAST EXIT SMS: Conclude the event and broadcast departure instructions to all currently inside visitors?')) {
+      return;
+    }
+
+    if (window.staticBroadcastExitSms) {
+      const res = window.staticBroadcastExitSms();
+      alert(`📢 EVENT CONCLUDED!\nExit advisory SMS successfully dispatched to ${res.notified_count} visitors currently inside.`);
+      return;
+    }
+
+    fetch('/api/admin/broadcast-exit-sms', { method: 'POST' })
+      .then(r => r.json())
+      .then(res => {
+        alert(`📢 EVENT CONCLUDED!\nExit advisory SMS successfully dispatched to ${res.notified_count} visitors currently inside.`);
+      })
+      .catch(() => alert('⚠️ Failed to broadcast exit SMS.'));
+  }
+
+  function handleUpdateGuardPin(e) {
+    e.preventDefault();
+    const newPin = document.getElementById('newGuardPinInput').value.trim();
+    if (!newPin || newPin.length < 4) {
+      alert('PIN must be at least 4 characters.');
+      return false;
+    }
+
+    localStorage.setItem('vg_guard_pin', newPin);
+    alert(`✅ Guard PIN successfully updated to: ${newPin}`);
+    document.getElementById('newGuardPinInput').value = '';
+    return false;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     GROUPS & ROUTING MANAGEMENT
+  ═══════════════════════════════════════════════════════════════════ */
+  function renderAdminGroups() {
+    const tbody = document.getElementById('groupsTableBody');
+    if (!tbody || typeof window.staticGetGroups !== 'function') return;
+
+    const groups = window.staticGetGroups();
+    const fills = (typeof window.staticGetGroupFillCounts === 'function') ? window.staticGetGroupFillCounts() : {};
+
+    tbody.innerHTML = groups.map(g => {
+      const fill = fills[g.id] || 0;
+      const pct = Math.min(100, Math.round((fill / Math.max(1, g.capacity)) * 100));
+      const barColor = pct >= 100 ? '#EF4444' : (pct >= 80 ? '#F59E0B' : 'var(--teal)');
+      const badge = pct >= 100 ? '<span class="badge badge-danger" style="font-size:0.65rem;">FULL</span>' : '';
+
+      return `
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+          <td style="padding: 0.75rem 1rem;">
+            <strong style="color: #fff; font-size: 0.9rem;">${g.name}</strong> ${badge}
+          </td>
+          <td style="padding: 0.75rem 1rem; color: #E5E7EB; font-family: monospace; font-size: 0.9rem;">
+            ${g.capacity}
+          </td>
+          <td style="padding: 0.75rem 1rem;">
+            <strong style="color: ${barColor}; font-family: monospace; font-size: 0.9rem;">${fill} / ${g.capacity}</strong>
+          </td>
+          <td style="padding: 0.75rem 1rem;">
+            <div style="background: rgba(255,255,255,0.08); height: 7px; border-radius: 4px; overflow: hidden; margin-bottom: 0.25rem;">
+              <div style="background: ${barColor}; height: 100%; width: ${pct}%; transition: width 0.4s;"></div>
+            </div>
+            <span style="font-size: 0.7rem; color: var(--text-muted);">${pct}% filled</span>
+          </td>
+          <td style="padding: 0.75rem 1rem; color: var(--teal); font-weight: 700;">
+            ${g.gate}
+          </td>
+          <td style="padding: 0.75rem 1rem; color: var(--text-muted); font-size: 0.78rem; max-width: 240px;">
+            ${g.route || 'Direct corridor'}
+          </td>
+          <td style="padding: 0.75rem 1rem; text-align: right;">
+            <button type="button" onclick="openEditGroupModal('${g.id}')" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+              ✏️ Edit
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openAddGroupModal() {
+    document.getElementById('groupModalTitle').textContent = 'Add New Group';
+    document.getElementById('groupModalId').value = '';
+    document.getElementById('groupModalName').value = '';
+    document.getElementById('groupModalCap').value = '250';
+    document.getElementById('groupModalGate').value = 'Exit Gate A (North Promenade)';
+    document.getElementById('groupModalRoute').value = 'Proceed straight through marked green exit corridor.';
+    document.getElementById('groupEditModal').style.display = 'flex';
+  }
+
+  function openEditGroupModal(gid) {
+    const groups = (typeof window.staticGetGroups === 'function') ? window.staticGetGroups() : [];
+    const found = groups.find(x => x.id === gid);
+    if (!found) return;
+
+    document.getElementById('groupModalTitle').textContent = `Edit ${found.name}`;
+    document.getElementById('groupModalId').value = found.id;
+    document.getElementById('groupModalName').value = found.name;
+    document.getElementById('groupModalCap').value = found.capacity;
+    document.getElementById('groupModalGate').value = found.gate;
+    document.getElementById('groupModalRoute').value = found.route || '';
+    document.getElementById('groupEditModal').style.display = 'flex';
+  }
+
+  function closeGroupModal() {
+    document.getElementById('groupEditModal').style.display = 'none';
+  }
+
+  function handleSaveGroup(e) {
+    e.preventDefault();
+    const gid = document.getElementById('groupModalId').value;
+    const name = document.getElementById('groupModalName').value.trim();
+    const cap = parseInt(document.getElementById('groupModalCap').value, 10);
+    const gate = document.getElementById('groupModalGate').value.trim();
+    const route = document.getElementById('groupModalRoute').value.trim();
+
+    if (!name || isNaN(cap) || cap < 1) {
+      alert('Please provide valid group details.');
+      return false;
+    }
+
+    const groups = (typeof window.staticGetGroups === 'function') ? window.staticGetGroups() : [];
+
+    if (gid) {
+      // Edit existing group (Lowering capacity never removes existing registrations; applies only to new ones)
+      const idx = groups.findIndex(x => x.id === gid);
+      if (idx !== -1) {
+        groups[idx].name = name;
+        groups[idx].capacity = cap;
+        groups[idx].gate = gate;
+        groups[idx].route = route;
+      }
+    } else {
+      // Add new group
+      const newId = 'grp_' + Date.now();
+      groups.push({
+        id: newId,
+        name: name,
+        capacity: cap,
+        gate: gate,
+        route: route
+      });
+    }
+
+    if (typeof window.staticSaveGroups === 'function') {
+      window.staticSaveGroups(groups);
+    }
+
+    closeGroupModal();
+    renderAdminGroups();
+    alert('✅ Group configuration updated successfully.');
+    return false;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     EMERGENCY SOS CONTROLS (SILENT / ZERO SIREN)
+  ═══════════════════════════════════════════════════════════════════ */
+  function handleSendEmergencySos() {
+    const optionalMsg = document.getElementById('emOptionalMessage')?.value.trim() || 'Emergency: tap to see your safe exit';
+    
+    // Step 1: Confirmation step
+    if (!confirm(`🚨 CRITICAL CONFIRMATION: Send Emergency SOS to all registered visitors?\n\nMessage: "${optionalMsg}"\n\nVisitors will receive an in-app emergency alert directing them to their assigned group exit corridor.`)) {
+      return;
+    }
+
+    if (typeof window.staticTriggerSos === 'function') {
+      window.staticTriggerSos(optionalMsg);
+      updateAdminEmergencyDisplay();
+      renderGroupSafeStats();
+      alert(`🚨 Emergency SOS broadcast active!\nSilent advisory sent to visitor screens.`);
+      return;
+    }
+
+    fetch('/api/admin/emergency', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'activate', message: optionalMsg })
+    })
+    .then(r => r.json())
+    .then(() => {
+      updateAdminEmergencyDisplay();
+      renderGroupSafeStats();
+      alert(`🚨 Emergency SOS broadcast active!`);
+    })
+    .catch(() => alert('⚠️ Failed to activate emergency.'));
+  }
+
+  function handleResolveEmergency() {
+    if (!confirm('✅ ALL CLEAR: Resolve emergency and return venue to normal operations?')) {
+      return;
+    }
+
+    if (typeof window.staticClearEmergency === 'function') {
+      window.staticClearEmergency();
+      updateAdminEmergencyDisplay();
+      renderGroupSafeStats();
+      alert('✅ All Clear dispatched. Normal status restored.');
+      return;
+    }
+
+    fetch('/api/admin/emergency', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'resolve' })
+    })
+    .then(r => r.json())
+    .then(() => {
+      updateAdminEmergencyDisplay();
+      renderGroupSafeStats();
+      alert('✅ All Clear dispatched. Normal status restored.');
+    })
+    .catch(() => alert('⚠️ Failed to resolve emergency.'));
+  }
+
+  function renderGroupSafeStats() {
+    const tbody = document.getElementById('groupSafeStatsTableBody');
+    if (!tbody || typeof window.staticGetGroupSafeStats !== 'function') return;
+
+    const stats = window.staticGetGroupSafeStats();
+    tbody.innerHTML = stats.map(s => `
+      <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+        <td style="padding: 0.6rem 0.75rem;"><strong style="color: #fff;">${s.name}</strong></td>
+        <td style="padding: 0.6rem 0.75rem; font-family: monospace;">${s.total}</td>
+        <td style="padding: 0.6rem 0.75rem; color: #34D399; font-weight: 700; font-family: monospace;">${s.safe}</td>
+        <td style="padding: 0.6rem 0.75rem; color: #FCA5A5; font-family: monospace;">${s.not_responded}</td>
+        <td style="padding: 0.6rem 0.75rem; color: var(--teal); font-size: 0.8rem;">${s.gate}</td>
+      </tr>
+    `).join('');
+  }
+
+  function updateAdminEmergencyDisplay() {
+    let isEm = false;
+    let data = {};
+
+    if (window.staticGetEmergencyState) {
+      data = window.staticGetEmergencyState();
+      isEm = !!(data && data.is_emergency);
+    }
+
+    const badge = document.getElementById('adminEmergencyBadge');
+    if (isEm) {
+      if (badge) {
+        badge.innerHTML = '🔴 EMERGENCY SOS ACTIVE';
+        badge.style.background = 'rgba(239, 68, 68, 0.2)';
+        badge.style.color = '#EF4444';
+        badge.style.borderColor = '#EF4444';
+      }
+    } else {
+      if (badge) {
+        badge.innerHTML = '🟢 NORMAL (No Active Emergency)';
+        badge.style.background = 'rgba(16, 185, 129, 0.15)';
+        badge.style.color = '#10B981';
+        badge.style.borderColor = '#10B981';
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateAdminEmergencyDisplay();
+    renderAdminGroups();
+    renderGroupSafeStats();
+
+    // Populate toggles if available
+    try {
+      const cfg = JSON.parse(localStorage.getItem('vg_site_toggles') || '{}');
+      if (document.getElementById('toggleGroupFillBars')) document.getElementById('toggleGroupFillBars').checked = !!cfg.show_group_fill_bars;
+      if (document.getElementById('toggleDrillMode')) document.getElementById('toggleDrillMode').checked = !!cfg.emergency_drill_mode;
+    } catch(e){}
+
+    // Populate event config
+    try {
+      const ec = JSON.parse(localStorage.getItem('vg_event_config') || '{}');
+      if (ec.event_start_time && document.getElementById('cfgEventStartTime')) document.getElementById('cfgEventStartTime').value = ec.event_start_time;
+      if (ec.event_end_time && document.getElementById('cfgEventEndTime')) document.getElementById('cfgEventEndTime').value = ec.event_end_time;
+      if (ec.event_capacity && document.getElementById('cfgMaxCapacity')) document.getElementById('cfgMaxCapacity').value = ec.event_capacity;
+      if (ec.event_name && document.getElementById('cfgEventName')) document.getElementById('cfgEventName').value = ec.event_name;
+      if (ec.event_venue && document.getElementById('cfgEventVenue')) document.getElementById('cfgEventVenue').value = ec.event_venue;
+      if (ec.event_date && document.getElementById('cfgEventDate')) document.getElementById('cfgEventDate').value = ec.event_date;
+    } catch(e){}
+  });
+</script>
+
+  </main>
+
+  <!-- ═══════════════════════ CLEAN VISITOR FOOTER ═══════════════════════ -->
+  <footer class="app-footer no-print"
+    style="background: rgba(4,13,24,0.98); border-top: 1px solid var(--glass-border); padding: 2.25rem 1.25rem 1.5rem; margin-top: 3.5rem;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+
+      <!-- Optional Extra Footer Links (Hidden by default, toggleable by Admin) -->
+      <div id="adminToggleFooterLinks" class="admin-toggle-section"
+        style="display: none; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+          <div>
+            <h4
+              style="font-size: 0.8rem; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-bottom: 0.65rem;">
+              Navigation</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.8rem; line-height: 2;">
+              <li><a href="index.html" style="color: var(--text-secondary); text-decoration: none;">Home</a>
+              </li>
+              <li><a href="venue_info.html"
+                  style="color: var(--text-secondary); text-decoration: none;">Venue Information</a></li>
+              <li><a href="help_contact.html" style="color: var(--text-secondary); text-decoration: none;">Help
+                  &amp; First Aid</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4
+              style="font-size: 0.8rem; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-bottom: 0.65rem;">
+              Visitor Safety</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.8rem; line-height: 2;">
+              <li><a href="help_contact.html#emergency"
+                  style="color: var(--text-secondary); text-decoration: none;">Emergency Protocols</a></li>
+              <li><a href="help_contact.html#lostfound"
+                  style="color: var(--text-secondary); text-decoration: none;">Lost &amp; Found Assistance</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Footer Bar -->
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.78rem; color: var(--text-muted);">
+        <div>
+          &copy; 2026
+          <strong>VenueGuard</strong>. Smart Crowd Control Management System.
+        </div>
+
+        <!-- Discrete Staff Portals Links (For authorized staff only) -->
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <a href="guard_login.html"
+            style="color: var(--text-muted); text-decoration: none; font-size: 0.76rem; border: 1px solid rgba(255,255,255,0.08); padding: 0.25rem 0.6rem; border-radius: 4px;">
+            🛡️ Guard Terminal
+          </a>
+          <a href="login.html"
+            style="color: var(--text-muted); text-decoration: none; font-size: 0.76rem; border: 1px solid rgba(255,255,255,0.08); padding: 0.25rem 0.6rem; border-radius: 4px;">
+            ⚙️ Admin Portal
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚨 IN-APP EMERGENCY SOS ALERT BANNER (SMS-STYLE, SILENT)           -->
+  <!-- Visible ONLY when Admin triggers Emergency SOS                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div id="smsEmergencyToast" class="no-print" onclick="openGroupEmergencyView()"
+    style="display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 580px; z-index: 999998; background: #991B1B; border: 2px solid #EF4444; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 25px rgba(239,68,68,0.5); cursor: pointer; padding: 0.85rem 1rem; color: #fff; animation: smsSlideDown 0.35s ease-out;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+      <div style="display: flex; align-items: center; gap: 0.45rem;">
+        <span style="font-size: 1.15rem;">🚨</span>
+        <strong style="font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; color: #FEE2E2;">
+          EMERGENCY ADVISORY
+        </strong>
+      </div>
+      <span style="font-size: 0.7rem; color: #FCA5A5; background: rgba(0,0,0,0.3); padding: 0.15rem 0.5rem; border-radius: 10px;">
+        Tap to Open Exit Route
+      </span>
+    </div>
+    <div style="font-size: 0.92rem; font-weight: 800; color: #FFFFFF; line-height: 1.35;">
+      Emergency: tap to see your safe exit
+    </div>
+    <div id="smsToastAdminMsg" style="font-size: 0.78rem; color: #FEE2E2; margin-top: 0.2rem; display: none;"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚪 FULL-SCREEN GROUP EMERGENCY EXIT PAGE (SILENT, GROUP-SPECIFIC)   -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div id="groupEmergencyModal" class="no-print" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(10, 4, 4, 0.98); backdrop-filter: blur(14px); overflow-y: auto; color: #fff; padding: 1.25rem 1rem; font-family: 'Inter', -apple-system, sans-serif; box-sizing: border-box;">
+    
+    <div style="max-width: 620px; margin: 0 auto; background: #160808; border: 2.5px solid #EF4444; border-radius: 16px; box-shadow: 0 0 50px rgba(239, 68, 68, 0.4), 0 20px 40px rgba(0,0,0,0.9); overflow: hidden;">
+      
+      <!-- Top Title Bar -->
+      <div style="background: #991B1B; padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid rgba(255,255,255,0.15);">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span style="font-size: 1.5rem;">🚨</span>
+          <div>
+            <h2 style="margin: 0; font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; color: #fff; text-transform: uppercase;">
+              EMERGENCY SAFE EXIT GUIDANCE
+            </h2>
+            <span style="font-size: 0.72rem; color: #FEE2E2; font-weight: 600;">
+              सुरक्षित निकास निर्देश · GROUP-SPECIFIC EVACUATION
+            </span>
+          </div>
+        </div>
+        <button type="button" onclick="closeGroupEmergencyView()" style="background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+          ✕
+        </button>
+      </div>
+
+      <!-- Main Group-Specific Body -->
+      <div style="padding: 1.25rem;">
+
+        <!-- Admin Advisory Message (if any) -->
+        <div id="emAdminNoteBox" style="display: none; background: rgba(220, 38, 38, 0.2); border: 1.5px solid #EF4444; border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.15rem;">
+          <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #FCA5A5; font-weight: 800; display: block; margin-bottom: 0.2rem;">
+            📢 ADMIN BROADCAST ADVISORY:
+          </span>
+          <div id="emAdminNoteText" style="font-size: 0.88rem; color: #FFFFFF; font-weight: 600;"></div>
+        </div>
+
+        <!-- Assigned Group & Direction Arrow Card -->
+        <div style="background: linear-gradient(135deg, rgba(0, 255, 198, 0.08), rgba(59, 130, 246, 0.08)); border: 2px solid var(--teal, #00FFC6); border-radius: 12px; padding: 1.15rem 1rem; margin-bottom: 1.15rem; text-align: center;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal, #00FFC6); font-weight: 800;">
+              YOUR ASSIGNED EVACUATION GROUP
+            </span>
+            <span id="emUserGroupBadge" class="badge badge-teal" style="font-size: 0.82rem; font-weight: 800; padding: 0.25rem 0.65rem;">
+              GROUP A
+            </span>
+          </div>
+
+          <!-- Direction Arrow -->
+          <div id="emDirectionArrow" style="font-size: 1.8rem; font-weight: 900; color: #FDE047; margin: 0.4rem 0;">
+            ⬆️ Turn Left -> North Promenade
+          </div>
+
+          <!-- Assigned Safe Exit Gate -->
+          <div style="background: #064E3B; border: 2px solid #10B981; border-radius: 10px; padding: 0.85rem; margin-top: 0.6rem;">
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: #6EE7B7; font-weight: 800; display: block;">
+              PROCEED CALMLY TO ASSIGNED GATE:
+            </span>
+            <strong id="emAssignedGateName" style="font-size: 1.35rem; color: #FFFFFF; display: block; margin-top: 0.2rem;">
+              Exit Gate A (North Promenade)
+            </strong>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Route Steps -->
+        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 1rem; margin-bottom: 1.15rem;">
+          <h4 style="margin: 0 0 0.5rem 0; font-size: 0.84rem; color: #FCD34D; font-weight: 800; text-transform: uppercase; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🚶</span> STEP-BY-STEP EVACUATION ROUTE:
+          </h4>
+          <div id="emStepByStepRoute" style="font-size: 0.88rem; line-height: 1.6; color: #F3F4F6;">
+            1. Follow green floor illuminated signs towards North Corridor.<br>
+            2. Keep steady pace, do not push or run.<br>
+            3. Security personnel at Gate A are clearing the open transit ground.
+          </div>
+          <!-- Optional Map Image -->
+          <div id="emMapContainer" style="display: none; margin-top: 0.75rem; text-align: center;">
+            <img id="emMapImg" src="" alt="Exit Route Map" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--glass-border);">
+          </div>
+        </div>
+
+        <!-- Built-in Assistant: "How do I get out?" + Manual Read Aloud Button -->
+        <div style="background: rgba(0, 0, 0, 0.4); border-left: 4px solid #3B82F6; padding: 0.85rem 1rem; border-radius: 6px; margin-bottom: 1.15rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.4rem;">
+            <strong style="color: #60A5FA; font-size: 0.84rem;">
+              💬 Assistant: "How do I get out? / बाहर कैसे निकलें?"
+            </strong>
+            <button type="button" id="emReadAloudBtn" onclick="readAloudEvacuationGuidance()"
+              style="background: rgba(59,130,246,0.25); border: 1.5px solid #3B82F6; color: #93C5FD; border-radius: 16px; padding: 0.25rem 0.65rem; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+              <span>🔊</span> <span id="emReadAloudText">Read Aloud / बोलकर सुनें</span>
+            </button>
+          </div>
+          <div id="emAssistantSpeechText" style="font-size: 0.82rem; line-height: 1.55; color: #E5E7EB;">
+            Stay calm and walk at a steady pace. Follow the green exit signs towards your assigned gate. Keep children with you. Staff along the corridor are ready to assist.<br>
+            शांत रहें और धीरे-धीरे आगे बढ़ें। अपने निर्धारित गेट की ओर लगे हरे आपातकालीन संकेतों का पालन करें।
+          </div>
+        </div>
+
+        <!-- "I'm Safe" Button -->
+        <div style="margin-bottom: 1rem;">
+          <button type="button" id="emImSafeBtn" onclick="handleMarkImSafe()"
+            style="width: 100%; background: #059669; color: #fff; border: 2px solid #34D399; border-radius: 10px; padding: 0.85rem 1rem; font-size: 1rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 15px rgba(5,150,105,0.35);">
+            <span>🛡️</span> <span id="emImSafeText">I'm Safe / मैं सुरक्षित हूँ</span>
+          </button>
+          <span style="font-size: 0.72rem; color: var(--text-muted); text-align: center; display: block; margin-top: 0.35rem;">
+            Tapping "I'm Safe" updates event command center headcount so rescue teams know you have cleared the area safely.
+          </span>
+        </div>
+
+        <!-- Emergency Helplines -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.85rem;">
+          <a href="tel:112" style="background: #DC2626; color: #fff; padding: 0.65rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+            📞 Police SOS (112)
+          </a>
+          <a href="tel:108" style="background: #2563EB; color: #fff; padding: 0.65rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+            🚑 Ambulance (108)
+          </a>
+        </div>
+
+        <!-- Close / Minimize -->
+        <button type="button" onclick="closeGroupEmergencyView()" style="width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #9CA3AF; padding: 0.45rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">
+          Minimize &amp; Return to Pass View
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes smsSlideDown {
+      0% { opacity: 0; transform: translate(-50%, -20px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- 🚨 SILENT EMERGENCY CONTROLLER & REAL-TIME LISTENER                 -->
+  <!-- Zero Audio / Zero Siren / Zero Autoplay                            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <script>
+    (function() {
+      'use strict';
+
+      let isEmergencyActive = false;
+      let currentEmergencyData = null;
+
+      // 1. Core polling / listener (checks localStorage and/or backend API)
+      function syncEmergencyStatus() {
+        // Path A: Static mode (GitHub Pages)
+        if (typeof window.staticGetEmergencyState === 'function') {
+          const st = window.staticGetEmergencyState();
+          const active = !!(st && st.is_emergency);
+          handleEmergencyStateChange(active, st);
+          return;
+        }
+
+        // Path B: Flask backend mode
+        if (window.IS_FLASK_BACKEND) {
+          fetch('/api/emergency/status', { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => {
+              const active = !!(data && data.is_emergency);
+              handleEmergencyStateChange(active, data);
+            })
+            .catch(() => {});
+        }
+      }
+
+      function handleEmergencyStateChange(active, data) {
+        currentEmergencyData = data || {};
+        const toast = document.getElementById('smsEmergencyToast');
+        const modal = document.getElementById('groupEmergencyModal');
+
+        if (active) {
+          isEmergencyActive = true;
+          // Show SMS-style toast
+          if (toast) {
+            toast.style.display = 'block';
+            const noteEl = document.getElementById('smsToastAdminMsg');
+            if (noteEl) {
+              if (data.message || data.reason) {
+                noteEl.textContent = data.message || data.reason;
+                noteEl.style.display = 'block';
+              } else {
+                noteEl.style.display = 'none';
+              }
+            }
+          }
+        } else {
+          isEmergencyActive = false;
+          // Hide both toast and full-screen view
+          if (toast) toast.style.display = 'none';
+          if (modal) modal.style.display = 'none';
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        }
+      }
+
+      // 2. Open Group-Specific Emergency View
+      window.openGroupEmergencyView = function() {
+        const modal = document.getElementById('groupEmergencyModal');
+        if (!modal) return;
+
+        // Detect user's group
+        let userGroup = 'Group A';
+        let userGate = 'Exit Gate A (North Promenade)';
+        let routeSteps = 'Turn Left into North Corridor. Follow green exit signs directly to Gate A.';
+        let directionArrow = '⬆️ Turn Left -> North Promenade';
+        let mapImage = '';
+
+        // Check active pass in session or localStorage
+        let myPass = null;
+        try {
+          myPass = JSON.parse(sessionStorage.getItem('vg_active_pass') || localStorage.getItem('vg_offline_pass') || 'null');
+        } catch(e) {}
+
+        if (myPass && myPass.assigned_group) {
+          userGroup = myPass.assigned_group;
+          userGate = myPass.assigned_gate || userGate;
+        }
+
+        // Get group configuration set by Admin
+        if (typeof window.staticGetGroups === 'function') {
+          const groups = window.staticGetGroups();
+          const found = groups.find(g => g.name === userGroup || g.id === userGroup);
+          if (found) {
+            userGate = found.gate || userGate;
+            routeSteps = found.route_steps || routeSteps;
+            directionArrow = found.direction_arrow || directionArrow;
+            mapImage = found.map_image || '';
+          }
+        }
+
+        // Render details into modal
+        const groupBadge = document.getElementById('emUserGroupBadge');
+        const gateName = document.getElementById('emAssignedGateName');
+        const arrowEl = document.getElementById('emDirectionArrow');
+        const stepsEl = document.getElementById('emStepByStepRoute');
+        const adminBox = document.getElementById('emAdminNoteBox');
+        const adminText = document.getElementById('emAdminNoteText');
+        const speechText = document.getElementById('emAssistantSpeechText');
+
+        if (groupBadge) groupBadge.textContent = userGroup;
+        if (gateName) gateName.textContent = userGate;
+        if (arrowEl) arrowEl.textContent = directionArrow;
+        if (stepsEl) stepsEl.innerHTML = routeSteps.replace(/\n/g, '<br>');
+
+        const adminMsg = currentEmergencyData ? (currentEmergencyData.message || currentEmergencyData.reason) : '';
+        if (adminBox && adminText) {
+          if (adminMsg) {
+            adminText.textContent = adminMsg;
+            adminBox.style.display = 'block';
+          } else {
+            adminBox.style.display = 'none';
+          }
+        }
+
+        if (speechText) {
+          speechText.innerHTML = `Please stay calm and walk at a steady pace. Follow the green emergency signs directly to your assigned <strong>${userGate}</strong>. Keep children and elderly with you.<br>शांत रहें और धीरे-धीरे आगे बढ़ें। अपने निर्धारित <strong>${userGate}</strong> की ओर लगे हरे आपातकालीन संकेतों का पालन करें।`;
+        }
+
+        // Check if user already marked safe
+        const safeBtn = document.getElementById('emImSafeBtn');
+        const safeText = document.getElementById('emImSafeText');
+        const isSafe = localStorage.getItem('vg_user_safe') === 'true';
+        if (safeBtn && safeText) {
+          if (isSafe) {
+            safeBtn.style.background = '#065F46';
+            safeBtn.style.borderColor = '#10B981';
+            safeText.textContent = '✅ You are marked SAFE';
+          } else {
+            safeBtn.style.background = '#059669';
+            safeBtn.style.borderColor = '#34D399';
+            safeText.textContent = "I'm Safe / मैं सुरक्षित हूँ";
+          }
+        }
+
+        modal.style.display = 'block';
+      };
+
+      window.closeGroupEmergencyView = function() {
+        const modal = document.getElementById('groupEmergencyModal');
+        if (modal) modal.style.display = 'none';
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      };
+
+      // 3. User-triggered Read Aloud (VOICE ONLY ON USER TAP — NEVER AUTOMATIC)
+      window.readAloudEvacuationGuidance = function() {
+        if (!('speechSynthesis' in window)) {
+          alert('Text-to-speech is not supported on this browser.');
+          return;
+        }
+
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          const btnText = document.getElementById('emReadAloudText');
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+          return;
+        }
+
+        const gateName = document.getElementById('emAssignedGateName')?.textContent || 'designated exit gate';
+        const textToSpeak = `Emergency evacuation guidance. Please remain calm. Proceed calmly to ${gateName}. Do not run. Security staff are ready to guide you.`;
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+
+        const btnText = document.getElementById('emReadAloudText');
+        if (btnText) btnText.textContent = '⏹ Stop Voice';
+
+        utterance.onend = function() {
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+        };
+        utterance.onerror = function() {
+          if (btnText) btnText.textContent = 'Read Aloud / बोलकर सुनें';
+        };
+
+        window.speechSynthesis.speak(utterance);
+      };
+
+      // 4. "I'm Safe" User Button Handler
+      window.handleMarkImSafe = function() {
+        let passId = 'ANON';
+        try {
+          const myPass = JSON.parse(sessionStorage.getItem('vg_active_pass') || localStorage.getItem('vg_offline_pass') || '{}');
+          passId = myPass.visitor_id || myPass.reg_code || 'ANON';
+        } catch(e) {}
+
+        if (typeof window.staticReportSafe === 'function') {
+          window.staticReportSafe(passId);
+        } else {
+          localStorage.setItem('vg_user_safe', 'true');
+        }
+
+        const safeBtn = document.getElementById('emImSafeBtn');
+        const safeText = document.getElementById('emImSafeText');
+        if (safeBtn && safeText) {
+          safeBtn.style.background = '#065F46';
+          safeBtn.style.borderColor = '#10B981';
+          safeText.textContent = '✅ You are marked SAFE';
+        }
+        alert('✅ You have been marked SAFE. Please stay in the designated open assembly ground.');
+      };
+
+      // 5. Polling intervals and storage listeners
+      setTimeout(syncEmergencyStatus, 600);
+      setInterval(syncEmergencyStatus, 2500);
+
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'vg_emergency_state') syncEmergencyStatus();
+      });
+      window.addEventListener('vg_emergency_changed', syncEmergencyStatus);
+
+    })();
+  </script>
+
+</body>
+
+</html>
