@@ -51,7 +51,7 @@
         TOTAL REGISTERED
       </div>
       <div style="font-size: 2.1rem; font-weight: 900; color: #fff; line-height: 1;">
-        <span id="kpiTotalRegistered">0</span>
+        <span id="kpiTotalRegistered">{{ total_people | default(0) }}</span>
       </div>
       <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem;">
         Total visitor headcount registered
@@ -65,7 +65,7 @@
         CURRENTLY ENTERED
       </div>
       <div style="font-size: 2.1rem; font-weight: 900; color: #00FFC6; line-height: 1;">
-        <span id="kpiCurrentlyEntered">0</span>
+        <span id="kpiCurrentlyEntered">{{ current_inside | default(0) }}</span>
       </div>
       <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem;">
         Verified inside venue via Gate 1
@@ -79,10 +79,10 @@
         REMAINING CAPACITY
       </div>
       <div style="font-size: 2.1rem; font-weight: 900; color: #34D399; line-height: 1;">
-        <span id="kpiRemainingCapacity">1,000</span>
+        <span id="kpiRemainingCapacity">{{ remaining_capacity | default(1000) }}</span>
       </div>
       <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem;">
-        Max permitted capacity: <strong id="kpiMaxCapacity">1000</strong>
+        Max permitted capacity: <strong id="kpiMaxCapacity">{{ capacity | default(1000) }}</strong>
       </div>
     </div>
 
@@ -93,7 +93,7 @@
         DUPLICATE SCAN ATTEMPTS
       </div>
       <div style="font-size: 2.1rem; font-weight: 900; color: #FBBF24; line-height: 1;">
-        <span id="kpiDuplicateScans">0</span>
+        <span id="kpiDuplicateScans">{{ duplicate_scan_attempts | default(0) }}</span>
       </div>
       <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem;">
         Anti-passback duplicate attempts blocked
@@ -175,14 +175,59 @@
             </tr>
           </thead>
           <tbody id="visitorTableBody">
-            <!-- Dynamic rows injected by JS -->
+            {% if is_flask_backend and registrations %}
+              {% for r in registrations %}
+              {% set r_status = 'CANCELLED' if r.status == 'CANCELLED' else ('ADMITTED' if r.checked_in == 1 else 'VALID') %}
+              <tr class="ssr-visitor-row"
+                  data-status="{{ r_status }}"
+                  data-search="{{ (r.primary_name ~ ' ' ~ r.mobile ~ ' ' ~ r.reg_code ~ ' ' ~ (r.visitor_id or '')) | lower }}"
+                  style="border-bottom: 1px solid var(--glass-border);">
+                <td style="padding: 0.75rem 1rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--teal);">
+                  {{ r.visitor_id or r.reg_code }}
+                  <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">{{ r.reg_code }}</span>
+                </td>
+                <td style="padding: 0.75rem 1rem; font-weight: 700; color: #fff;">
+                  {{ r.primary_name }}
+                </td>
+                <td style="padding: 0.75rem 1rem; font-family: 'JetBrains Mono', monospace; color: var(--text-secondary);">
+                  {{ r.mobile }}
+                </td>
+                <td style="padding: 0.75rem 1rem; color: #fff;">
+                  {{ r.group_count }} person(s)
+                </td>
+                <td style="padding: 0.75rem 1rem; font-size: 0.8rem; color: var(--text-secondary);">
+                  {{ r.assigned_gate or 'Exit Gate A' }}
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  {% if r.status == 'CANCELLED' %}
+                    <span class="badge" style="background:#64748B; color:#fff;">Cancelled</span>
+                  {% elif r.checked_in == 1 %}
+                    <span class="badge badge-teal" style="background:#00FFC6; color:#040D18; font-weight:800;">Admitted</span>
+                  {% else %}
+                    <span class="badge" style="background:rgba(255,255,255,0.08); color:#94A8C5;">Ready for Entry</span>
+                  {% endif %}
+                </td>
+                <td style="padding: 0.75rem 1rem; text-align: right;">
+                  <div style="display: inline-flex; gap: 0.35rem; align-items: center;">
+                    {% if r.checked_in != 1 and r.status != 'CANCELLED' %}
+                    <button type="button" onclick="flaskAdminAction('/api/check-in/{{ r.reg_code }}')" class="btn btn-outline" style="font-size: 0.72rem; padding: 0.25rem 0.5rem;" title="Check In">✅</button>
+                    {% endif %}
+                    {% if r.status != 'CANCELLED' %}
+                    <button type="button" onclick="flaskAdminAction('/api/admin/visitors/{{ r.id }}/cancel')" class="btn btn-outline" style="font-size: 0.72rem; padding: 0.25rem 0.5rem; color:#F59E0B;" title="Cancel Pass">⛔</button>
+                    {% endif %}
+                    <button type="button" onclick="if(confirm('Delete visitor {{ r.reg_code }}?')) flaskAdminAction('/api/admin/visitors/{{ r.id }}/delete')" class="btn btn-outline" style="font-size: 0.72rem; padding: 0.25rem 0.5rem; color: #F87171;" title="Delete Record">🗑️</button>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% endif %}
           </tbody>
         </table>
       </div>
 
       <!-- Empty State -->
       <div id="visitorTableEmptyState"
-        style="display: none; text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+        style="display: {% if is_flask_backend and (not registrations or registrations|length == 0) %}block{% else %}none{% endif %}; text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
         <div style="font-size: 2.5rem; margin-bottom: 0.5rem; opacity: 0.6;">👥</div>
         <strong style="color: #fff; font-size: 1rem; display: block; margin-bottom: 0.25rem;">No Visitor Records
           Found</strong>
@@ -520,7 +565,16 @@
             </tr>
           </thead>
           <tbody id="auditTableBody">
-            <!-- Dynamic rows -->
+            {% if is_flask_backend and audit_logs %}
+              {% for l in audit_logs %}
+              <tr style="border-bottom: 1px solid var(--glass-border);">
+                <td style="padding: 0.5rem 1rem; font-family: monospace; font-size: 0.74rem; color: var(--text-muted);">{{ l.timestamp or l.created_at }}</td>
+                <td style="padding: 0.5rem 1rem; font-weight: 700; color: {{ 'var(--teal)' if (l.actor or '')|lower == 'admin' else '#60A5FA' }}; font-size: 0.75rem;">{{ (l.actor or 'SYSTEM') | upper }}</td>
+                <td style="padding: 0.5rem 1rem; font-family: monospace; color: #fff; font-size: 0.75rem;">{{ l.action }}</td>
+                <td style="padding: 0.5rem 1rem; color: var(--text-secondary); font-size: 0.78rem;">{{ l.details }}</td>
+              </tr>
+              {% endfor %}
+            {% endif %}
           </tbody>
         </table>
       </div>
@@ -703,8 +757,50 @@
   function handleAdminLogout() {
     if (confirm('Logout of Admin Command Center?')) {
       sessionStorage.removeItem('vg_admin');
-      window.location.href = 'login.html';
+      window.location.href = window.IS_FLASK_BACKEND ? '/admin/logout' : 'login.html';
     }
+  }
+
+  function flaskAdminAction(url) {
+    fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' } })
+      .then(r => r.json().catch(() => ({ success: r.ok })))
+      .then(res => {
+        if (res && res.success === false) {
+          alert(res.message || 'Action failed.');
+        } else {
+          window.location.reload();
+        }
+      })
+      .catch(() => alert('Network error while performing action.'));
+  }
+
+  // Fallback search & filter for Flask SSR rows (overridden by static-mode.js in static build)
+  if (window.IS_FLASK_BACKEND) {
+    let ssrSearch = '';
+    let ssrFilter = 'ALL';
+    const applySsrFilter = () => {
+      const rows = document.querySelectorAll('#visitorTableBody tr.ssr-visitor-row');
+      let visible = 0;
+      rows.forEach(row => {
+        const st = row.getAttribute('data-status') || '';
+        const txt = row.getAttribute('data-search') || '';
+        const matchStatus = (ssrFilter === 'ALL') || (st === ssrFilter);
+        const matchSearch = (!ssrSearch) || txt.includes(ssrSearch);
+        const show = matchStatus && matchSearch;
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      const emptyEl = document.getElementById('visitorTableEmptyState');
+      if (emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
+    };
+    window.handleVisitorSearch = function(val) {
+      ssrSearch = (val || '').trim().toLowerCase();
+      applySsrFilter();
+    };
+    window.handleVisitorFilter = function(val) {
+      ssrFilter = val || 'ALL';
+      applySsrFilter();
+    };
   }
 
   function exportVisitorsCsv() {
@@ -766,16 +862,17 @@
       return false;
     }
 
-    fetch('/api/admin/event-config', {
+    fetch('/api/admin/event/update', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newCfg)
     })
     .then(r => r.json())
     .then(res => {
-      alert(`✅ Event timings & capacity updated successfully!`);
+      alert(res.message || '✅ Event timings & capacity updated successfully!');
+      window.location.reload();
     })
-    .catch(() => alert('✅ Event parameters updated.'));
+    .catch(() => alert('⚠️ Error updating event parameters.'));
 
     return false;
   }
@@ -804,6 +901,22 @@
     const newPin = document.getElementById('newGuardPinInput').value.trim();
     if (!newPin || newPin.length < 4) {
       alert('PIN must be at least 4 characters.');
+      return false;
+    }
+
+    if (window.IS_FLASK_BACKEND) {
+      const formData = new FormData();
+      formData.append('guard_password', newPin);
+      fetch('/admin/update-guard-password', { method: 'POST', body: formData })
+        .then(r => {
+          if (r.ok) {
+            alert(`✅ Guard access password updated in central database!`);
+            document.getElementById('newGuardPinInput').value = '';
+          } else {
+            alert('⚠️ Failed to update guard password.');
+          }
+        })
+        .catch(() => alert('⚠️ Network error updating guard password.'));
       return false;
     }
 
@@ -1013,14 +1126,23 @@
   }
 
   function updateAdminEmergencyDisplay() {
-    let isEm = false;
-    let data = {};
-
-    if (window.staticGetEmergencyState) {
-      data = window.staticGetEmergencyState();
-      isEm = !!(data && data.is_emergency);
+    if (window.IS_FLASK_BACKEND) {
+      fetch('/api/emergency/status', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(res => renderAdminEmergencyBadge(!!(res && res.is_emergency)))
+        .catch(() => {});
+      return;
     }
 
+    let isEm = false;
+    if (window.staticGetEmergencyState) {
+      const data = window.staticGetEmergencyState();
+      isEm = !!(data && data.is_emergency);
+    }
+    renderAdminEmergencyBadge(isEm);
+  }
+
+  function renderAdminEmergencyBadge(isEm) {
     const badge = document.getElementById('adminEmergencyBadge');
     if (isEm) {
       if (badge) {
@@ -1043,6 +1165,16 @@
     updateAdminEmergencyDisplay();
     renderAdminGroups();
     renderGroupSafeStats();
+
+    if (window.IS_FLASK_BACKEND) {
+      if (document.getElementById('cfgEventName')) document.getElementById('cfgEventName').value = {{ (event_config.event_name | default('')) | tojson }};
+      if (document.getElementById('cfgEventVenue')) document.getElementById('cfgEventVenue').value = {{ (event_config.event_venue | default('')) | tojson }};
+      if (document.getElementById('cfgEventDate')) document.getElementById('cfgEventDate').value = {{ (event_config.event_date | default('')) | tojson }};
+      if (document.getElementById('cfgMaxCapacity')) document.getElementById('cfgMaxCapacity').value = {{ (event_config.event_capacity | default('1000')) | tojson }};
+      if (document.getElementById('cfgRegActive')) document.getElementById('cfgRegActive').value = {{ (event_config.is_registration_active | default('1')) | tojson }};
+      if (document.getElementById('cfgVisitorStayDuration')) document.getElementById('cfgVisitorStayDuration').value = {{ (event_config.visitor_stay_duration | default('120')) | tojson }};
+      return;
+    }
 
     // Populate toggles if available
     try {

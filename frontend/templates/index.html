@@ -61,7 +61,7 @@
           👥 Live Venue Capacity Status
         </span>
         <span id="capacityStatusBadge" class="badge badge-teal" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;">
-          Normal Occupancy
+          {% if is_full %}Capacity Full / Closed{% else %}Normal Occupancy{% endif %}
         </span>
       </div>
 
@@ -69,7 +69,7 @@
       <div
         style="background: rgba(255,255,255,0.08); border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 0.75rem;">
         <div id="capacityProgressBar"
-          style="width: 15%; height: 100%; background: linear-gradient(90deg, #00FFC6, #3B82F6); border-radius: 999px; transition: width 0.5s ease;">
+          style="width: {{ reg_pct | default(0) }}%; height: 100%; background: linear-gradient(90deg, #00FFC6, #3B82F6); border-radius: 999px; transition: width 0.5s ease;">
         </div>
       </div>
 
@@ -78,15 +78,15 @@
         style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; font-size: 0.8rem;">
         <div>
           <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">TOTAL CAPACITY</span>
-          <strong id="statCapacityMax" style="color: #fff; font-size: 1.05rem;">1,000</strong>
+          <strong id="statCapacityMax" style="color: #fff; font-size: 1.05rem;">{{ capacity | default(1000) }}</strong>
         </div>
         <div>
           <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">REGISTERED</span>
-          <strong id="statCapacityRegistered" style="color: var(--teal); font-size: 1.05rem;">12</strong>
+          <strong id="statCapacityRegistered" style="color: var(--teal); font-size: 1.05rem;">{{ total_registered | default(0) }}</strong>
         </div>
         <div>
           <span style="color: var(--text-muted); display: block; font-size: 0.72rem;">AVAILABLE SLOTS</span>
-          <strong id="statCapacityRemaining" style="color: #4ADE80; font-size: 1.05rem;">988</strong>
+          <strong id="statCapacityRemaining" style="color: #4ADE80; font-size: 1.05rem;">{{ remaining_slots | default(1000) }}</strong>
         </div>
       </div>
     </div>
@@ -240,7 +240,9 @@
             <img id="cardQrImg" src="" alt="Pass QR Code"
               style="width: 220px; height: 220px; display: block; border-radius: 0; object-fit: contain; image-rendering: pixelated;">
           </div>
-          <span style="font-size: 0.75rem; color: #000; font-weight: 800; display: block; margin-top: 0.4rem; letter-spacing: 0.04em;">SCAN AT GATE</span>
+          <span
+            style="font-size: 0.75rem; color: #000; font-weight: 800; display: block; margin-top: 0.4rem; letter-spacing: 0.04em;">SCAN
+            AT GATE</span>
         </div>
 
       </div>
@@ -770,7 +772,7 @@
     if (document.getElementById('cardAssignedGate')) document.getElementById('cardAssignedGate').textContent = pass.assigned_gate || 'Exit Gate A (North Promenade)';
 
     // Cache pass for offline access without internet
-    try { localStorage.setItem('vg_offline_pass', JSON.stringify(pass)); } catch(e){}
+    try { localStorage.setItem('vg_offline_pass', JSON.stringify(pass)); } catch (e) { }
 
     // Accompanying members
     const membersSec = document.getElementById('cardMembersSection');
@@ -884,7 +886,7 @@
       const h = Math.floor(remainingSec / 3600);
       const m = Math.floor((remainingSec % 3600) / 60);
       const s = remainingSec % 60;
-      const display = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      const display = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 
       if (timerEl) {
         timerEl.textContent = display;
@@ -908,7 +910,7 @@
       }
       if (noticeEl) {
         const dObj = new Date(deadline);
-        const exitStr = dObj.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+        const exitStr = dObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         noticeEl.textContent = `Event ends at ${exitStr} · Remaining: ${display}`;
       }
     }
@@ -980,7 +982,7 @@
     const qrImg = document.getElementById('cardQrImg');
     const drawAndSave = (imgEl) => {
       if (imgEl) {
-        try { ctx.drawImage(imgEl, 425, 45, 220, 220); } catch(e){}
+        try { ctx.drawImage(imgEl, 425, 45, 220, 220); } catch (e) { }
       }
       ctx.fillStyle = '#00FFC6';
       ctx.font = 'bold 11px sans-serif';

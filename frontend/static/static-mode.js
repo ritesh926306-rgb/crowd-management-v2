@@ -12,6 +12,11 @@
 (function () {
   'use strict';
 
+  // Never run static localStorage interceptors when served by Flask backend
+  if (window.IS_FLASK_BACKEND) {
+    return;
+  }
+
   /* ══════════════════════════════════════════════════════════
      CONSTANTS & INITIAL SEED DATA
   ══════════════════════════════════════════════════════════ */

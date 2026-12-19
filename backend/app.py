@@ -1118,11 +1118,29 @@ def index():
     """Public Visitor Landing Page with Quick 30-Second Registration."""
     lang = request.args.get("lang", "en")
     cfg = get_event_config()
+    capacity = int(cfg.get("event_capacity") or 1000)
+    total_registered = 0
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT SUM(group_count) as total FROM registrations WHERE status != 'CANCELLED'")
+        row = cursor.fetchone()
+        total_registered = int(row["total"] or 0) if row else 0
+        conn.close()
+    except Exception:
+        total_registered = 0
+    remaining_slots = max(0, capacity - total_registered)
+    reg_pct = min(100, round((total_registered / capacity) * 100)) if capacity > 0 else 0
     return render_template(
         "index.html",
         lang=lang,
         gates=GATES_CONFIG,
-        event_config=cfg
+        event_config=cfg,
+        capacity=capacity,
+        total_registered=total_registered,
+        remaining_slots=remaining_slots,
+        reg_pct=reg_pct,
+        is_full=(total_registered >= capacity or cfg.get("is_registration_active") == "0")
     )
 
 
@@ -1324,10 +1342,10 @@ def view_pass(reg_code):
 @app.route("/check-registration", methods=["GET", "POST"])
 def check_registration():
     """Secure Pass Lookup: Visitors check pass using Registration ID + Mobile Number."""
-    if request.method == "POST":
-        query_code = request.form.get("reg_code", "").strip().upper()
-        mobile = request.form.get("mobile", "").strip()
+    query_code = (request.form.get("reg_code") or request.args.get("reg_code") or "").strip().upper()
+    mobile = (request.form.get("mobile") or request.args.get("mobile") or "").strip()
 
+    if request.method == "POST" or (query_code and mobile):
         if not query_code or not mobile:
             flash("Please enter both your Registration Code / Visitor ID and Mobile Number.", "error")
             return render_template("check_registration.html")
@@ -2023,13 +2041,13 @@ def api_update_event():
     """Admin updates event settings: title, date, time, location, capacity, etc."""
     data = request.get_json(silent=True) or request.form
 
-    title = (data.get("event_name", "") or data.get("event_title", "")).strip()
-    venue = (data.get("event_venue", "") or data.get("event_location", "")).strip()
-    date_str = data.get("event_date", "").strip()
-    time_str = data.get("event_time", "").strip()
-    capacity_str = (data.get("event_capacity", "") or data.get("max_capacity", "")).strip()
-    expected_str = (data.get("event_expected", "") or data.get("expected_population", "")).strip()
-    desc = data.get("event_description", "").strip()
+    title = str(data.get("event_name") or data.get("event_title") or "").strip()
+    venue = str(data.get("event_venue") or data.get("event_location") or "").strip()
+    date_str = str(data.get("event_date") or "").strip()
+    time_str = str(data.get("event_time") or "").strip()
+    capacity_str = str(data.get("event_capacity") or data.get("max_capacity") or "").strip()
+    expected_str = str(data.get("event_expected") or data.get("expected_population") or "").strip()
+    desc = str(data.get("event_description") or "").strip()
     is_active = data.get("is_registration_active") if "is_registration_active" in data else data.get("registration_open", "1")
     event_status = data.get("event_status", "ACTIVE")
 

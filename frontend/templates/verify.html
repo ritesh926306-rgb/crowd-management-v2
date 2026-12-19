@@ -5,7 +5,10 @@
 {% block head %}
 <script src="{{ url_for('static', filename='html5-qrcode.min.js') }}"></script>
 <style>
-  .app-header { display: none !important; }
+  .app-header {
+    display: none !important;
+  }
+
   body {
     background: #040D18;
     min-height: 100vh;
@@ -17,48 +20,63 @@
 <div class="terminal-card" style="max-width: 780px; margin: 1.5rem auto 3rem; padding: 0;">
 
   <!-- ══════════════════ GUARD TOP BAR ══════════════════ -->
-  <div style="padding: 1rem 1.25rem; background: rgba(0,0,0,0.4); border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+  <div
+    style="padding: 1rem 1.25rem; background: rgba(0,0,0,0.4); border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
     <div style="display: flex; align-items: center; gap: 0.6rem;">
-      <span style="width: 10px; height: 10px; background: #00FFC6; border-radius: 50%; box-shadow: 0 0 10px #00FFC6;"></span>
+      <span
+        style="width: 10px; height: 10px; background: #00FFC6; border-radius: 50%; box-shadow: 0 0 10px #00FFC6;"></span>
       <div>
         <strong style="color: #fff; font-size: 0.95rem; letter-spacing: -0.01em;">Guard Gate Terminal</strong>
-        <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">Turnstile Admission &amp; Anti-Passback Control</span>
+        <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">Turnstile Admission &amp;
+          Anti-Passback Control</span>
       </div>
     </div>
 
     <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
       <!-- Gate Mode Toggle (Entry vs Exit) -->
-      <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); border-radius: 20px; padding: 0.2rem 0.35rem; display: flex; gap: 0.25rem;">
-        <button type="button" id="gateModeEntryBtn" onclick="switchGateMode('ENTRY')" style="background: var(--teal); color: #040D18; border: none; border-radius: 16px; padding: 0.25rem 0.65rem; font-size: 0.74rem; font-weight: 800; cursor: pointer;">
+      <div
+        style="background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); border-radius: 20px; padding: 0.2rem 0.35rem; display: flex; gap: 0.25rem;">
+        <button type="button" id="gateModeEntryBtn" onclick="switchGateMode('ENTRY')"
+          style="background: var(--teal); color: #040D18; border: none; border-radius: 16px; padding: 0.25rem 0.65rem; font-size: 0.74rem; font-weight: 800; cursor: pointer;">
           🚪 Gate 1 Entry
         </button>
-        <button type="button" id="gateModeExitBtn" onclick="switchGateMode('EXIT')" style="background: transparent; color: var(--text-muted); border: none; border-radius: 16px; padding: 0.25rem 0.65rem; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+        <button type="button" id="gateModeExitBtn" onclick="switchGateMode('EXIT')"
+          style="background: transparent; color: var(--text-muted); border: none; border-radius: 16px; padding: 0.25rem 0.65rem; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
           🚶 Gate 3/4 Exit
         </button>
       </div>
 
-      <button type="button" onclick="openReportIncidentModal()" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem; color: #EF4444; border-color: rgba(239,68,68,0.4);" title="Report Gate Incident">
+      <button type="button" onclick="openReportIncidentModal()" class="btn btn-outline"
+        style="font-size: 0.78rem; padding: 0.35rem 0.75rem; color: #EF4444; border-color: rgba(239,68,68,0.4);"
+        title="Report Gate Incident">
         <span>⚠️</span> Report Incident
       </button>
 
-      <button type="button" onclick="handleGuardLogout()" class="btn btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.75rem; color: var(--amber); border-color: rgba(245,158,11,0.35);" title="Lock Gate Terminal">
+      <button type="button" onclick="handleGuardLogout()" class="btn btn-outline"
+        style="font-size: 0.78rem; padding: 0.35rem 0.75rem; color: var(--amber); border-color: rgba(245,158,11,0.35);"
+        title="Lock Gate Terminal">
         <span>🔒</span> Lock Portal
       </button>
     </div>
   </div>
 
   <!-- 🚨 GUARD LIVE EMERGENCY ADVISORY BANNER -->
-  <div id="guardEmergencyAdvisory" style="display: none; margin: 1rem 1.25rem 0; padding: 0.85rem 1.25rem; background: rgba(220, 38, 38, 0.2); border: 2px solid #EF4444; border-radius: var(--radius-md);">
+  <div id="guardEmergencyAdvisory"
+    style="display: none; margin: 1rem 1.25rem 0; padding: 0.85rem 1.25rem; background: rgba(220, 38, 38, 0.2); border: 2px solid #EF4444; border-radius: var(--radius-md);">
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
       <div style="display: flex; align-items: center; gap: 0.5rem;">
         <span style="font-size: 1.4rem;">🚨</span>
         <div>
-          <strong style="color: #F87171; font-size: 0.95rem; display: block;">INCIDENT COMMAND: EVACUATION ACTIVE</strong>
+          <strong style="color: #F87171; font-size: 0.95rem; display: block;">INCIDENT COMMAND: EVACUATION
+            ACTIVE</strong>
           <span style="font-size: 0.78rem; color: #FCA5A5;">Danger: <span id="guardEmDanger">-</span></span>
         </div>
       </div>
-      <div style="background: #064E3B; border: 1.5px solid #10B981; padding: 0.4rem 0.85rem; border-radius: 6px; text-align: right;">
-        <span style="font-size: 0.68rem; color: #6EE7B7; text-transform: uppercase; display: block; font-weight: 700;">Direct Crowds To:</span>
+      <div
+        style="background: #064E3B; border: 1.5px solid #10B981; padding: 0.4rem 0.85rem; border-radius: 6px; text-align: right;">
+        <span
+          style="font-size: 0.68rem; color: #6EE7B7; text-transform: uppercase; display: block; font-weight: 700;">Direct
+          Crowds To:</span>
         <strong id="guardEmSafe" style="color: #fff; font-size: 0.92rem;">-</strong>
       </div>
     </div>
@@ -66,41 +84,48 @@
 
   <!-- Server-Side Jinja Verification Feedback (for backend direct loads) -->
   {% if is_valid and reg %}
-    <div style="margin: 1rem 1.25rem; padding: 1rem 1.25rem; background: rgba(0,255,198,0.06); border: 1.5px solid #00FFC6; border-radius: var(--radius-md);">
-      <span class="badge badge-teal" style="font-weight: 800; font-size: 0.8rem; margin-bottom: 0.35rem;">VERIFIED ACCESS GRANTED</span>
-      <h3 style="color: #fff; font-size: 1.3rem; margin: 0.2rem 0;">{{ reg.primary_name }}</h3>
-      <p style="color: var(--teal); font-size: 0.82rem; margin: 0;">Visitor ID: {{ reg.visitor_id | default(reg.reg_code) }} · Pass: {{ reg.reg_code }} · Group: {{ reg.group_count }} Person(s)</p>
-    </div>
+  <div
+    style="margin: 1rem 1.25rem; padding: 1rem 1.25rem; background: rgba(0,255,198,0.06); border: 1.5px solid #00FFC6; border-radius: var(--radius-md);">
+    <span class="badge badge-teal" style="font-weight: 800; font-size: 0.8rem; margin-bottom: 0.35rem;">VERIFIED ACCESS GRANTED</span>
+    <h3 style="color: #fff; font-size: 1.3rem; margin: 0.2rem 0;">{{ reg.primary_name }}</h3>
+    <p style="color: var(--teal); font-size: 0.82rem; margin: 0;">Visitor ID: {{ reg.visitor_id | default(reg.reg_code) }} · Pass: {{ reg.reg_code }} · Group: {{ reg.group_count }} Person(s)</p>
+  </div>
   {% elif is_valid == False %}
-    <div style="margin: 1rem 1.25rem; padding: 1rem 1.25rem; background: rgba(239,68,68,0.12); border: 1.5px solid #EF4444; border-radius: var(--radius-md); color: #FCA5A5;">
-      <strong style="color: #FF4D6D; font-size: 0.95rem; display: block; margin-bottom: 0.3rem;">FRAUD WARNING: INVALID ENTRY PASS</strong>
-      <p style="font-size: 0.82rem; margin: 0;">CRYPTOGRAPHIC SIGNATURE MISMATCH · Data tampering detected or pass code not recognized.</p>
-    </div>
+  <div
+    style="margin: 1rem 1.25rem; padding: 1rem 1.25rem; background: rgba(239,68,68,0.12); border: 1.5px solid #EF4444; border-radius: var(--radius-md); color: #FCA5A5;">
+    <strong style="color: #FF4D6D; font-size: 0.95rem; display: block; margin-bottom: 0.3rem;">FRAUD WARNING: INVALID ENTRY PASS</strong>
+    <p style="font-size: 0.82rem; margin: 0;">CRYPTOGRAPHIC SIGNATURE MISMATCH · Data tampering detected or pass code not recognized.</p>
+  </div>
   {% endif %}
 
   <!-- ══════════════════ SCANNER & MANUAL LOOKUP CONTROLS ══════════════════ -->
   <div style="padding: 1.25rem; border-bottom: 1px solid var(--glass-border);">
-    
+
     <!-- Camera Scanner Toolbar -->
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+    <div
+      style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
       <div style="display: flex; align-items: center; gap: 0.5rem;">
         <span style="font-size: 1.2rem;">📷</span>
         <strong style="font-size: 0.9rem; color: #fff;">QR Pass Scanner</strong>
       </div>
 
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-        <button id="cameraToggleBtn" class="btn btn-primary" onclick="toggleCameraScanner()" style="font-size: 0.8rem; padding: 0.4rem 0.85rem;">
+        <button id="cameraToggleBtn" class="btn btn-primary" onclick="toggleCameraScanner()"
+          style="font-size: 0.8rem; padding: 0.4rem 0.85rem;">
           📷 Start Camera Scanner
         </button>
-        <label for="qrFileInput" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.4rem 0.85rem; cursor: pointer; margin: 0;">
+        <label for="qrFileInput" class="btn btn-outline"
+          style="font-size: 0.8rem; padding: 0.4rem 0.85rem; cursor: pointer; margin: 0;">
           <span>📁</span> Upload QR Image
         </label>
-        <input type="file" id="qrFileInput" accept="image/*" style="display: none;" onchange="handleQrImageUpload(event)">
+        <input type="file" id="qrFileInput" accept="image/*" style="display: none;"
+          onchange="handleQrImageUpload(event)">
       </div>
     </div>
 
     <!-- Camera Viewfinder Box (shown when camera starts) -->
-    <div id="viewfinderWrapper" style="display: none; background: #000; border-radius: var(--radius-md); overflow: hidden; position: relative; margin-bottom: 1rem; text-align: center;">
+    <div id="viewfinderWrapper"
+      style="display: none; background: #000; border-radius: var(--radius-md); overflow: hidden; position: relative; margin-bottom: 1rem; text-align: center;">
       <div id="qrReaderViewport" style="width: 100%; max-width: 480px; margin: 0 auto;"></div>
       <p style="font-size: 0.75rem; color: var(--text-muted); padding: 0.5rem; margin: 0;">
         Position the QR code inside the viewfinder camera frame.
@@ -109,19 +134,16 @@
 
     <!-- Manual Code / ID Entry Fallback -->
     <div style="margin-top: 0.5rem;">
-      <label for="manualPassInput" style="font-size: 0.75rem; color: var(--teal); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.35rem;">
+      <label for="manualPassInput"
+        style="font-size: 0.75rem; color: var(--teal); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.35rem;">
         Enter Pass ID manually:
       </label>
       <form onsubmit="return handleManualPassVerify(event)" style="display: flex; gap: 0.5rem; align-items: center;">
-        <input
-          type="text"
-          id="manualPassInput"
-          class="form-control"
+        <input type="text" id="manualPassInput" class="form-control"
           placeholder="Enter Pass ID (e.g. VG-VIS-10492 or REG-A1B2C3)..."
-          style="text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;"
-          required
-        >
-        <button type="submit" class="btn btn-primary" style="white-space: nowrap; font-size: 0.82rem; padding: 0.5rem 1rem;">
+          style="text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;" required>
+        <button type="submit" class="btn btn-primary"
+          style="white-space: nowrap; font-size: 0.82rem; padding: 0.5rem 1rem;">
           <span>🔍</span> Verify Pass
         </button>
       </form>
@@ -131,7 +153,7 @@
 
   <!-- ══════════════════ VERIFICATION RESULT BOX ══════════════════ -->
   <div id="verificationResultArea" style="padding: 1.5rem;">
-    
+
     <!-- Empty State Before Scan -->
     <div id="scannerEmptyState" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
       <div style="font-size: 3rem; margin-bottom: 0.75rem; opacity: 0.6;">🛡️</div>
@@ -144,25 +166,33 @@
     </div>
 
     <!-- Dynamic 4-Status Result Card -->
-    <div id="scanResultCard" style="display: none; border-radius: var(--radius-md); padding: 1.5rem; border-width: 2px; border-style: solid;">
-      
+    <div id="scanResultCard"
+      style="display: none; border-radius: var(--radius-md); padding: 1.5rem; border-width: 2px; border-style: solid;">
+
       <!-- Status Header -->
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
-        <span id="scanResultBadge" class="badge" style="font-size: 0.85rem; font-weight: 800; padding: 0.35rem 0.85rem;"></span>
-        <span id="scanResultHeadcount" class="badge" style="background: rgba(255,255,255,0.1); color: #fff; font-size: 0.82rem; font-weight: 700;"></span>
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+        <span id="scanResultBadge" class="badge"
+          style="font-size: 0.85rem; font-weight: 800; padding: 0.35rem 0.85rem;"></span>
+        <span id="scanResultHeadcount" class="badge"
+          style="background: rgba(255,255,255,0.1); color: #fff; font-size: 0.82rem; font-weight: 700;"></span>
       </div>
 
       <!-- Visitor Primary Details (Privacy-Safe: NO mobile, NO address!) -->
       <div style="margin-bottom: 1.25rem;">
-        <span style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">VISITOR NAME</span>
-        <h2 id="scanResultName" style="font-size: 1.6rem; font-weight: 900; color: #fff; margin: 0.1rem 0 0.35rem;"></h2>
+        <span
+          style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">VISITOR
+          NAME</span>
+        <h2 id="scanResultName" style="font-size: 1.6rem; font-weight: 900; color: #fff; margin: 0.1rem 0 0.35rem;">
+        </h2>
         <div style="font-size: 0.82rem; color: var(--teal); font-family: 'JetBrains Mono', monospace;">
           ID: <span id="scanResultVisId"></span> · CODE: <span id="scanResultCode"></span>
         </div>
       </div>
 
       <!-- Info Grid -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1.25rem; font-size: 0.82rem;">
+      <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1.25rem; font-size: 0.82rem;">
         <div>
           <span style="color: var(--text-muted); display: block; font-size: 0.7rem;">ASSIGNED GROUP</span>
           <strong id="scanResultGroup" style="color: var(--teal);">Group A</strong>
@@ -179,18 +209,22 @@
 
       <!-- Accompanying Members (Names & Ages only) -->
       <div id="scanResultMembersSection" style="display: none; margin-bottom: 1.25rem;">
-        <span style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 0.4rem;">
+        <span
+          style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 0.4rem;">
           Accompanying Group Members:
         </span>
         <div id="scanResultMembersList" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
       </div>
 
       <!-- Tamper Alert Reason (for Red/Grey/Orange) -->
-      <div id="scanTamperNotice" style="display: none; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35); border-radius: var(--radius-sm); color: #FCA5A5; padding: 0.75rem 1rem; font-size: 0.82rem; line-height: 1.5; margin-bottom: 1.25rem;"></div>
+      <div id="scanTamperNotice"
+        style="display: none; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35); border-radius: var(--radius-sm); color: #FCA5A5; padding: 0.75rem 1rem; font-size: 0.82rem; line-height: 1.5; margin-bottom: 1.25rem;">
+      </div>
 
       <!-- Action Button: Mark Entered -->
       <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-        <button id="markEnteredBtn" type="button" onclick="handleMarkEntered()" class="btn btn-primary btn-lg" style="flex: 1; font-weight: 800;">
+        <button id="markEnteredBtn" type="button" onclick="handleMarkEntered()" class="btn btn-primary btn-lg"
+          style="flex: 1; font-weight: 800;">
           <span>✅</span> Mark as Entered / Admit Visitor
         </button>
         <button type="button" onclick="resetScannerView()" class="btn btn-outline" style="padding: 0.65rem 1rem;">
@@ -262,7 +296,7 @@
         stopCameraScanner();
         processScannedQrData(decodedText);
       },
-      () => {}
+      () => { }
     ).catch(err => {
       console.warn('Camera start error:', err);
       alert('Unable to access camera. Please allow camera permissions or upload a QR image.');
@@ -274,7 +308,7 @@
     const btn = document.getElementById('cameraToggleBtn');
     const wrapper = document.getElementById('viewfinderWrapper');
     if (html5QrScanner && isCameraScanning) {
-      html5QrScanner.stop().catch(() => {}).finally(() => {
+      html5QrScanner.stop().catch(() => { }).finally(() => {
         wrapper.style.display = 'none';
         btn.textContent = '📷 Start Camera Scanner';
         btn.classList.add('btn-primary');
@@ -314,14 +348,14 @@
         })
         .finally(() => {
           e.target.value = '';
-          fileScanner.clear().catch(() => {});
+          fileScanner.clear().catch(() => { });
         });
     };
 
     if (isCameraScanning) {
       // Stop camera first, then scan file
       if (html5QrScanner) {
-        html5QrScanner.stop().catch(() => {}).finally(() => {
+        html5QrScanner.stop().catch(() => { }).finally(() => {
           isCameraScanning = false;
           const wrapper = document.getElementById('viewfinderWrapper');
           const btn = document.getElementById('cameraToggleBtn');
@@ -470,7 +504,7 @@
     document.getElementById('scanResultHeadcount').textContent = `${reg.group_count || 1} Person(s)`;
     if (document.getElementById('scanResultGroup')) document.getElementById('scanResultGroup').textContent = reg.group_name || 'Group A';
     document.getElementById('scanResultGate').textContent = reg.assigned_gate || 'Exit Gate A';
-    
+
     const statusText = document.getElementById('scanResultStatusText');
     if (reg.checked_in === 1) {
       statusText.innerHTML = '<span style="color:#F59E0B;">Admitted (Inside Venue)</span>';
@@ -578,7 +612,7 @@
   function handleGuardLogout() {
     if (confirm('Lock Guard Terminal and return to Login?')) {
       sessionStorage.removeItem('vg_guard');
-      window.location.href = 'guard_login.html';
+      window.location.href = window.IS_FLASK_BACKEND ? '/guard/logout' : 'guard_login.html';
     }
   }
 
